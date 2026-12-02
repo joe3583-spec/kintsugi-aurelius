@@ -1,0 +1,8 @@
+{
+  "name": "ka-merchandise",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-02",
+  "vars": {"PRINTIFY_SHOP_ID":"29999878"},
+  "d1_databases": [{"binding":"DB","database_name":"kintsugi-digital-sales","database_id":"439716c9-eb55-480d-950d-47ae4cd8cb30"}],
+  "observability": {"enabled": false}
+}

@@ -34,9 +34,9 @@ Reviewed December 2, 2026 (US Eastern). **Partial implementation; not ready for 
 
 ## Shipping, actual costs and profit
 
-`printkk-cost-review.csv` and `printkk-proposed-catalog.json` enumerate all 18 entries. Actual cost, shipping, fees, profit and margin fields remain blank because they have not been verified. Reference production costs must not be treated as delivered costs.
+`printkk-cost-review.csv` and `printkk-proposed-catalog.json` enumerate all 18 entries. Actual API order cost, shipping, fees, profit and margin fields remain blank because they have not been verified. Separate observed product-page estimate columns have been added. Reference production costs must not be treated as delivered costs.
 
-PrintKK public catalog lists notebook $2.72, US shirt $8.90, US sweatshirt $17.79–$21.05 and US hoodie $19.90–$20.90. The variant ranges matter. They do not establish API order pricing or shipping eligibility. Reference desk-mat $3.70 and mug $2.71 remain unverified in this implementation.
+PrintKK public catalog lists notebook $2.72, US shirt $8.90, US sweatshirt $17.79–$21.05 and US hoodie $19.90–$20.90. The variant ranges matter. They do not establish API order pricing or shipping eligibility. Signed-in product details subsequently confirmed default product-page prices of $3.70 for desk mat WJM80 and $2.71 for coloured mug WJMAB. They are not API quotes.
 
 Public apparel pages advertise free shipping for the selected US candidates. **API eligibility is not verified and free shipping is not advertised on our shop.** USPS/UPS/FedEx options, first/additional-item charges, mixed-product packing and combined-order rates are unverified. The inspected public API specification contains order creation/payment/shipment endpoints but no separate shipping-quote endpoint; an unpaid order workflow or supplier-confirmed alternative must be established before checkout.
 
@@ -75,3 +75,26 @@ Actual Stripe contracted fees have not been established. No assumed fee schedule
 - https://www.printkk.com/print-on-demand/apparels
 - https://www.printkk.com/help/shipping-fulfillment/1821347686071087594
 
+
+## Final product-page observations and deployment verification
+
+The live storefront was checked after deployment: 18 proposed-price labels, three hoodie headings, and the complete Shipping & Fulfillment Notice were visible. All purchase controls remain disabled. Desktop DOM verification passed; a separate mobile viewport test was not performed.
+
+Signed-in PrintKK product pages were inspected with United States selected. These are displayed starting rates for the default variant, not verified checkout/API quotes.
+
+| Candidate | Code | Default manufacturing | First shipping from | Additional item | Manufacturing + first shipping | Proposed retail | Customer total if starting shipping is passed through, before tax |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Spiral notebook | MGXHAJ | $2.72 | $6.47 | $2.87 | $9.19 | $5.99 | $12.46 |
+| Extra large desk mat | WJM80 | $3.70 | $12.28 | $7.27 | $15.98 | $9.99 | $22.27 |
+| Coloured ceramic mug, 11 oz | WJMAB | $2.71 | $8.89 | $3.61 | $11.60 | $9.99 | $18.88 |
+| US Gildan 5000 shirt | CJVMJK | $9.90 | $0 displayed | $0 displayed | $9.90 | $17.99 | $17.99 |
+| US crewneck sweatshirt | 6883H8 | $17.79 displayed | Unverified | Unverified | Unverified | $29.99 | Unverified |
+| US fleece hoodie | NHQCGP | $19.90 | $0 displayed | $0 displayed | $19.90 | $34.99 | $34.99 |
+
+The shirt's current candidate base price is $1 above the earlier $8.90 reference. The crewneck displayed **Sold out** and was absent from the inspected dashboard search results; it must not be activated on the basis of its historical price. No alternative was substituted. Shipping affordability is a material issue for notebook, mat and mug; additional-item rates are product-specific and do not prove mixed products can share a parcel.
+
+Product details and source URLs are in `printkk-product-observations.json`. Notebook: 165 pages, paper/cardboard, sublimation, identical artwork on front/back. Mat: 35.4 × 15.7 inches, polyester/rubber, 3 mm base, single-side sublimation. Mug: ceramic 11 oz, nine colour swatches shown, hand washing indicated. Shirt: Gildan 5000 cotton, front DTF, S–3XL, two colour swatches. Hoodie: 50/50 cotton/polyester, 270 gsm, front/back DTF, S–XXL, three colour swatches. Colour names and supplier variant IDs are not verified; these are candidates, not finalized SKU mappings.
+
+Both inspected shirt and hoodie size guides were read. Size charts have not been added to the customer shop because no supplier variant mapping is finalized. PrintKK's notebook print guide specifies JPG/PNG, RGB, at least 150 dpi after placement. Original artwork still needs placement-specific resolution checks.
+
+The final deployed Worker source was independently downloaded and checked: PrintKK client and credential-status fields present; temporary diagnostic route absent. Its health response confirms both PrintKK credentials configured, authentication unverified, sales disabled and production disabled. No claim of successful PrintKK API connectivity is made.

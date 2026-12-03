@@ -1,0 +1,70 @@
+{
+  "scope": "Product-page default variants; United States; estimates, not API checkout quotes",
+  "apiFreeShippingVerified": false,
+  "observations": {
+    "notebook": {
+      "code": "MGXHAJ",
+      "cost": 2.72,
+      "shippingFrom": 6.47,
+      "additionalItem": 2.87,
+      "size": "5.9 x 8.2 inches; 165 pages",
+      "materials": "Paper, cardboard cover",
+      "printing": "Sublimation; same design on front and back",
+      "url": "https://dashboard.printkk.com/product/info/spiral-notebook"
+    },
+    "desk-mat": {
+      "code": "WJM80",
+      "cost": 3.7,
+      "shippingFrom": 12.28,
+      "additionalItem": 7.27,
+      "size": "35.4 x 15.7 inches; 3 mm rubber base",
+      "materials": "Polyester and rubber",
+      "printing": "Single-sided sublimation",
+      "url": "https://dashboard.printkk.com/product/info/extra-large-keyboard-pad"
+    },
+    "mug": {
+      "code": "WJMAB",
+      "cost": 2.71,
+      "shippingFrom": 8.89,
+      "additionalItem": 3.61,
+      "size": "11 oz; 3.3 x 3.7 inches",
+      "materials": "Ceramic",
+      "printing": "Full-width print with unprinted handle area",
+      "colourSwatches": 9,
+      "url": "https://dashboard.printkk.com/product/info/side-accent-mug"
+    },
+    "tshirt": {
+      "code": "CJVMJK",
+      "cost": 9.9,
+      "shippingFrom": 0,
+      "additionalItem": 0,
+      "size": "S, M, L, XL, XXL, 3XL",
+      "materials": "100% cotton; Gildan 5000",
+      "printing": "Front area DTF",
+      "colourSwatches": 2,
+      "url": "https://dashboard.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa"
+    },
+    "sweatshirt": {
+      "code": "6883H8",
+      "cost": 17.79,
+      "shippingFrom": null,
+      "additionalItem": null,
+      "size": "S, M, L, XL, 2XL",
+      "materials": "50% cotton, 50% poly fleece",
+      "printing": "Front area DTF",
+      "availability": "Sold out on inspected page",
+      "url": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa"
+    },
+    "hoodie": {
+      "code": "NHQCGP",
+      "cost": 19.9,
+      "shippingFrom": 0,
+      "additionalItem": 0,
+      "size": "S, M, L, XL, XXL",
+      "materials": "50% cotton, 50% polyester; 270 gsm",
+      "printing": "Front and back DTF",
+      "colourSwatches": 3,
+      "url": "https://dashboard.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa"
+    }
+  }
+}

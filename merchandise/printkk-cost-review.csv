@@ -1,19 +1,19 @@
-sku,collection,product,referenceManufacturingCost,proposedRetailPrice,actualManufacturingCost,shippingCost,stripeFee,profit,profitMargin,status,purchasable
-kintsugi-notebook,Kintsugi,Spiral notebook,2.72,5.99,,,,,,verification_pending,False
-kintsugi-desk-mat,Kintsugi,Computer desk mat,3.7,9.99,,,,,,verification_pending,False
-kintsugi-mug,Kintsugi,Coffee mug,2.71,9.99,,,,,,verification_pending,False
-kintsugi-tshirt,Kintsugi,T-shirt,8.9,17.99,,,,,,verification_pending,False
-kintsugi-sweatshirt,Kintsugi,Crewneck sweatshirt,17.79,29.99,,,,,,verification_pending,False
-kintsugi-hoodie,Kintsugi,Hoodie,19.9,34.99,,,,,,verification_pending,False
-crest-notebook,Crest,Spiral notebook,2.72,5.99,,,,,,verification_pending,False
-crest-desk-mat,Crest,Computer desk mat,3.7,9.99,,,,,,verification_pending,False
-crest-mug,Crest,Coffee mug,2.71,9.99,,,,,,verification_pending,False
-crest-tshirt,Crest,T-shirt,8.9,17.99,,,,,,verification_pending,False
-crest-sweatshirt,Crest,Crewneck sweatshirt,17.79,29.99,,,,,,verification_pending,False
-crest-hoodie,Crest,Hoodie,19.9,34.99,,,,,,verification_pending,False
-statue-notebook,Statue,Spiral notebook,2.72,5.99,,,,,,verification_pending,False
-statue-desk-mat,Statue,Computer desk mat,3.7,9.99,,,,,,verification_pending,False
-statue-mug,Statue,Coffee mug,2.71,9.99,,,,,,verification_pending,False
-statue-tshirt,Statue,T-shirt,8.9,17.99,,,,,,verification_pending,False
-statue-sweatshirt,Statue,Crewneck sweatshirt,17.79,29.99,,,,,,verification_pending,False
-statue-hoodie,Statue,Hoodie,19.9,34.99,,,,,,verification_pending,False
+sku,collection,product,referenceManufacturingCost,proposedRetailPrice,actualManufacturingCost,shippingCost,stripeFee,profit,profitMargin,status,purchasable,productCodeCandidate,observedDefaultVariantCost,observedUSShippingFrom,observedAdditionalItemShipping,observationSource
+kintsugi-notebook,Kintsugi,Spiral notebook,2.72,5.99,,,,,,verification_pending,False,MGXHAJ,2.72,6.47,2.87,https://dashboard.printkk.com/product/info/spiral-notebook
+kintsugi-desk-mat,Kintsugi,Computer desk mat,3.7,9.99,,,,,,verification_pending,False,WJM80,3.7,12.28,7.27,https://dashboard.printkk.com/product/info/extra-large-keyboard-pad
+kintsugi-mug,Kintsugi,Coffee mug,2.71,9.99,,,,,,verification_pending,False,WJMAB,2.71,8.89,3.61,https://dashboard.printkk.com/product/info/side-accent-mug
+kintsugi-tshirt,Kintsugi,T-shirt,8.9,17.99,,,,,,verification_pending,False,CJVMJK,9.9,0,0,https://dashboard.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa
+kintsugi-sweatshirt,Kintsugi,Crewneck sweatshirt,17.79,29.99,,,,,,verification_pending,False,6883H8,17.79,,,https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa
+kintsugi-hoodie,Kintsugi,Hoodie,19.9,34.99,,,,,,verification_pending,False,NHQCGP,19.9,0,0,https://dashboard.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa
+crest-notebook,Crest,Spiral notebook,2.72,5.99,,,,,,verification_pending,False,MGXHAJ,2.72,6.47,2.87,https://dashboard.printkk.com/product/info/spiral-notebook
+crest-desk-mat,Crest,Computer desk mat,3.7,9.99,,,,,,verification_pending,False,WJM80,3.7,12.28,7.27,https://dashboard.printkk.com/product/info/extra-large-keyboard-pad
+crest-mug,Crest,Coffee mug,2.71,9.99,,,,,,verification_pending,False,WJMAB,2.71,8.89,3.61,https://dashboard.printkk.com/product/info/side-accent-mug
+crest-tshirt,Crest,T-shirt,8.9,17.99,,,,,,verification_pending,False,CJVMJK,9.9,0,0,https://dashboard.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa
+crest-sweatshirt,Crest,Crewneck sweatshirt,17.79,29.99,,,,,,verification_pending,False,6883H8,17.79,,,https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa
+crest-hoodie,Crest,Hoodie,19.9,34.99,,,,,,verification_pending,False,NHQCGP,19.9,0,0,https://dashboard.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa
+statue-notebook,Statue,Spiral notebook,2.72,5.99,,,,,,verification_pending,False,MGXHAJ,2.72,6.47,2.87,https://dashboard.printkk.com/product/info/spiral-notebook
+statue-desk-mat,Statue,Computer desk mat,3.7,9.99,,,,,,verification_pending,False,WJM80,3.7,12.28,7.27,https://dashboard.printkk.com/product/info/extra-large-keyboard-pad
+statue-mug,Statue,Coffee mug,2.71,9.99,,,,,,verification_pending,False,WJMAB,2.71,8.89,3.61,https://dashboard.printkk.com/product/info/side-accent-mug
+statue-tshirt,Statue,T-shirt,8.9,17.99,,,,,,verification_pending,False,CJVMJK,9.9,0,0,https://dashboard.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa
+statue-sweatshirt,Statue,Crewneck sweatshirt,17.79,29.99,,,,,,verification_pending,False,6883H8,17.79,,,https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa
+statue-hoodie,Statue,Hoodie,19.9,34.99,,,,,,verification_pending,False,NHQCGP,19.9,0,0,https://dashboard.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa

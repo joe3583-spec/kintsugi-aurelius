@@ -16,7 +16,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "MGXHAJ",
+      "observedDefaultVariantCost": 2.72,
+      "observedUSShippingFrom": 6.47,
+      "observedAdditionalItemShipping": 2.87,
+      "observationSource": "https://dashboard.printkk.com/product/info/spiral-notebook"
     },
     {
       "sku": "kintsugi-desk-mat",
@@ -30,7 +35,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "WJM80",
+      "observedDefaultVariantCost": 3.7,
+      "observedUSShippingFrom": 12.28,
+      "observedAdditionalItemShipping": 7.27,
+      "observationSource": "https://dashboard.printkk.com/product/info/extra-large-keyboard-pad"
     },
     {
       "sku": "kintsugi-mug",
@@ -44,7 +54,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "WJMAB",
+      "observedDefaultVariantCost": 2.71,
+      "observedUSShippingFrom": 8.89,
+      "observedAdditionalItemShipping": 3.61,
+      "observationSource": "https://dashboard.printkk.com/product/info/side-accent-mug"
     },
     {
       "sku": "kintsugi-tshirt",
@@ -58,7 +73,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "CJVMJK",
+      "observedDefaultVariantCost": 9.9,
+      "observedUSShippingFrom": 0,
+      "observedAdditionalItemShipping": 0,
+      "observationSource": "https://dashboard.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa"
     },
     {
       "sku": "kintsugi-sweatshirt",
@@ -72,7 +92,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "6883H8",
+      "observedDefaultVariantCost": 17.79,
+      "observedUSShippingFrom": null,
+      "observedAdditionalItemShipping": null,
+      "observationSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa"
     },
     {
       "sku": "kintsugi-hoodie",
@@ -86,7 +111,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "NHQCGP",
+      "observedDefaultVariantCost": 19.9,
+      "observedUSShippingFrom": 0,
+      "observedAdditionalItemShipping": 0,
+      "observationSource": "https://dashboard.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa"
     },
     {
       "sku": "crest-notebook",
@@ -100,7 +130,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "MGXHAJ",
+      "observedDefaultVariantCost": 2.72,
+      "observedUSShippingFrom": 6.47,
+      "observedAdditionalItemShipping": 2.87,
+      "observationSource": "https://dashboard.printkk.com/product/info/spiral-notebook"
     },
     {
       "sku": "crest-desk-mat",
@@ -114,7 +149,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "WJM80",
+      "observedDefaultVariantCost": 3.7,
+      "observedUSShippingFrom": 12.28,
+      "observedAdditionalItemShipping": 7.27,
+      "observationSource": "https://dashboard.printkk.com/product/info/extra-large-keyboard-pad"
     },
     {
       "sku": "crest-mug",
@@ -128,7 +168,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "WJMAB",
+      "observedDefaultVariantCost": 2.71,
+      "observedUSShippingFrom": 8.89,
+      "observedAdditionalItemShipping": 3.61,
+      "observationSource": "https://dashboard.printkk.com/product/info/side-accent-mug"
     },
     {
       "sku": "crest-tshirt",
@@ -142,7 +187,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "CJVMJK",
+      "observedDefaultVariantCost": 9.9,
+      "observedUSShippingFrom": 0,
+      "observedAdditionalItemShipping": 0,
+      "observationSource": "https://dashboard.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa"
     },
     {
       "sku": "crest-sweatshirt",
@@ -156,7 +206,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "6883H8",
+      "observedDefaultVariantCost": 17.79,
+      "observedUSShippingFrom": null,
+      "observedAdditionalItemShipping": null,
+      "observationSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa"
     },
     {
       "sku": "crest-hoodie",
@@ -170,7 +225,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "NHQCGP",
+      "observedDefaultVariantCost": 19.9,
+      "observedUSShippingFrom": 0,
+      "observedAdditionalItemShipping": 0,
+      "observationSource": "https://dashboard.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa"
     },
     {
       "sku": "statue-notebook",
@@ -184,7 +244,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "MGXHAJ",
+      "observedDefaultVariantCost": 2.72,
+      "observedUSShippingFrom": 6.47,
+      "observedAdditionalItemShipping": 2.87,
+      "observationSource": "https://dashboard.printkk.com/product/info/spiral-notebook"
     },
     {
       "sku": "statue-desk-mat",
@@ -198,7 +263,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "WJM80",
+      "observedDefaultVariantCost": 3.7,
+      "observedUSShippingFrom": 12.28,
+      "observedAdditionalItemShipping": 7.27,
+      "observationSource": "https://dashboard.printkk.com/product/info/extra-large-keyboard-pad"
     },
     {
       "sku": "statue-mug",
@@ -212,7 +282,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "WJMAB",
+      "observedDefaultVariantCost": 2.71,
+      "observedUSShippingFrom": 8.89,
+      "observedAdditionalItemShipping": 3.61,
+      "observationSource": "https://dashboard.printkk.com/product/info/side-accent-mug"
     },
     {
       "sku": "statue-tshirt",
@@ -226,7 +301,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "CJVMJK",
+      "observedDefaultVariantCost": 9.9,
+      "observedUSShippingFrom": 0,
+      "observedAdditionalItemShipping": 0,
+      "observationSource": "https://dashboard.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa"
     },
     {
       "sku": "statue-sweatshirt",
@@ -240,7 +320,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "6883H8",
+      "observedDefaultVariantCost": 17.79,
+      "observedUSShippingFrom": null,
+      "observedAdditionalItemShipping": null,
+      "observationSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa"
     },
     {
       "sku": "statue-hoodie",
@@ -254,7 +339,12 @@
       "profit": null,
       "profitMargin": null,
       "status": "verification_pending",
-      "purchasable": false
+      "purchasable": false,
+      "productCodeCandidate": "NHQCGP",
+      "observedDefaultVariantCost": 19.9,
+      "observedUSShippingFrom": 0,
+      "observedAdditionalItemShipping": 0,
+      "observationSource": "https://dashboard.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa"
     }
   ]
 }

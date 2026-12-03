@@ -31,6 +31,14 @@ test('Stripe signature accepts valid body, rejects tampering and stale delivery'
 test('unsigned payment cannot cause fulfillment or persistence',async()=>{
  const r=await worker.fetch(req('/webhooks/stripe',{method:'POST',body:'{}'}),env);assert.equal(r.status,400);
 });
+test('sandbox webhook uses isolated signing secret and rejects live events',async()=>{
+ const body=JSON.stringify({id:'evt_live',livemode:true,data:{object:{}}});
+ const headers={'Stripe-Signature':await signature(body)};
+ let r=await worker.fetch(req('/webhooks/stripe-sandbox',{method:'POST',body,headers}),env);
+ assert.equal(r.status,400);
+ r=await worker.fetch(req('/webhooks/stripe-sandbox',{method:'POST',body,headers}),{...env,STRIPE_SANDBOX_WEBHOOK_SECRET:env.STRIPE_WEBHOOK_SECRET});
+ assert.equal(r.status,400);assert.equal((await r.json()).error,'Sandbox events only');
+});
 test('book payments are ignored without database or supplier calls',async()=>{
  const body=JSON.stringify({id:'evt_book',type:'checkout.session.completed',data:{object:{metadata:{book:'the-house'},payment_status:'paid'}}});
  const r=await worker.fetch(req('/webhooks/stripe',{method:'POST',body,headers:{'Stripe-Signature':await signature(body)}}),env);

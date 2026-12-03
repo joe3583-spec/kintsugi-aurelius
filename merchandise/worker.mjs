@@ -81,12 +81,14 @@ export default { async fetch(request,env){
       const data=await printify('catalog/blueprints.json',env);
       return json(data.filter(x=>/bookmark|journal|notebook|desk mat|mouse pad|mug|tee|t-shirt/i.test(x.title)).map(x=>({id:x.id,title:x.title,brand:x.brand,model:x.model})));
     }
-    if(url.pathname==='/webhooks/stripe' && request.method==='POST'){
+    if(['/webhooks/stripe','/webhooks/stripe-sandbox'].includes(url.pathname) && request.method==='POST'){
+      const sandbox=url.pathname==='/webhooks/stripe-sandbox';
       if(Number(request.headers.get('Content-Length')||0)>262144)return json({error:'Too large'},413);
       const body=await request.text();
       if(body.length>262144)return json({error:'Too large'},413);
-      if(!await verifyStripe(body,request.headers.get('Stripe-Signature'),env.STRIPE_WEBHOOK_SECRET))return json({error:'Invalid signature'},400);
+      if(!await verifyStripe(body,request.headers.get('Stripe-Signature'),sandbox?env.STRIPE_SANDBOX_WEBHOOK_SECRET:env.STRIPE_WEBHOOK_SECRET))return json({error:'Invalid signature'},400);
       let event;try{event=JSON.parse(body);}catch{return json({error:'Invalid JSON'},400);}
+      if(sandbox && event.livemode!==false)return json({error:'Sandbox events only'},400);
       const session=event.data?.object;
       // Unrelated book events are acknowledged and never modified.
       if(!['printify','printkk'].includes(session?.metadata?.fulfillment_provider))return json({received:true,ignored:true});

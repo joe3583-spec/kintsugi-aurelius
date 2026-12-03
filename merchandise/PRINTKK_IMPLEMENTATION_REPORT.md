@@ -108,3 +108,10 @@ The final deployed Worker source was independently downloaded and checked: Print
 - STRIPE_SANDBOX_KEY is absent from Cloudflare; runtime checkout cannot create sessions until a restricted sandbox key is securely configured. Publishable sandbox key and isolated sandbox webhook secret also required for browser payment and event delivery tests.
 - Removed temporary connection-diagnostic route by replacing deployed source with permanent modules. Existing bindings inherited.
 - 13 local tests passed. These do not constitute a completed browser checkout, mixed cart, Lulu or PrintKK fulfillment test. Live sales remain disabled.
+
+
+## Cloudflare sandbox authentication verified
+- STRIPE_SANDBOX_KEY confirmed encrypted and authenticated successfully from deployed Worker. Actual session cs_test_a0hBwCLHZmLhW4XCPhceVQUCCd9ErUmMcSRgYTHRelHrA5ymddv5bjE0y0 created; livemode=false; no payment or fulfillment. Temporary verification route removed.
+- Separate sandbox Stripe webhook we_1UiSa2GjlZXUEKeHdD9obvky created for completed, asynchronous success and failure events at /webhooks/stripe-sandbox. Signing secret stored encrypted as STRIPE_SANDBOX_WEBHOOK_SECRET. Sandbox receiver rejects live events. Actual Stripe delivery is not yet tested.
+- Earlier missing-key checkpoint is superseded: sandbox server key and webhook signing secret now configured. Publishable key remains absent. Browser embedded form, completed payment and real event delivery remain untested.
+- Live source and all existing bindings preserved; no live sales or supplier production enabled.

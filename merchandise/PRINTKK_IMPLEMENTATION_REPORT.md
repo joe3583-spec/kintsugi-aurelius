@@ -98,3 +98,13 @@ Product details and source URLs are in `printkk-product-observations.json`. Note
 Both inspected shirt and hoodie size guides were read. Size charts have not been added to the customer shop because no supplier variant mapping is finalized. PrintKK's notebook print guide specifies JPG/PNG, RGB, at least 150 dpi after placement. Original artwork still needs placement-specific resolution checks.
 
 The final deployed Worker source was independently downloaded and checked: PrintKK client and credential-status fields present; temporary diagnostic route absent. Its health response confirms both PrintKK credentials configured, authentication unverified, sales disabled and production disabled. No claim of successful PrintKK API connectivity is made.
+
+
+## Stripe sandbox implementation checkpoint
+- Connected Vision to Motion sandbox acct_1TsoLsGjlZXUEKeH. Authorized head-office address saved; Tax Settings active. No tax registration recorded.
+- Actual sandbox Tax Calculation taxcalc_1UiS5OGjlZXUEKeHR8CFAqlW returned Maryland taxability_reason not_collecting. Tax collection is not verified.
+- Actual embedded_page Checkout Session cs_test_a02H0Xfc2cyvDZtQ1CWXMdjna273MY1dKQwU9IwQ7cVvZuOavi2yn437cs created through Stripe connector; unpaid. No browser payment completed.
+- Deployed protected POST /admin/sandbox/checkout to ka-merchandise. Server fixes test notebook price at $5.99, enables automatic tax, rejects live API keys and unexpected live responses. Admin bearer required. No supplier writes exist.
+- STRIPE_SANDBOX_KEY is absent from Cloudflare; runtime checkout cannot create sessions until a restricted sandbox key is securely configured. Publishable sandbox key and isolated sandbox webhook secret also required for browser payment and event delivery tests.
+- Removed temporary connection-diagnostic route by replacing deployed source with permanent modules. Existing bindings inherited.
+- 13 local tests passed. These do not constitute a completed browser checkout, mixed cart, Lulu or PrintKK fulfillment test. Live sales remain disabled.

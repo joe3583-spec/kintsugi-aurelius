@@ -1,4 +1,5 @@
 import {printkkGet} from './printkk.mjs';
+import {createSandboxCheckout} from './sandbox.mjs';
 // Merchandise integration is deliberately held. No production-order API exists here.
 const collections = ['Kintsugi', 'Crest', 'Statue'];
 const types = ['Bookmark', 'Hardcover journal', 'Spiral notebook', 'Desk mat', 'Black T-shirt', 'Black mug'];
@@ -50,6 +51,10 @@ export default { async fetch(request,env){
   const origin=request.headers.get('Origin');
   const cors=['https://kintsugiaurelius.com','https://www.kintsugiaurelius.com'].includes(origin)?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{};
   try {
+    if(url.pathname==='/admin/sandbox/checkout' && request.method==='POST'){
+      if(!await admin(request,env))return json({error:'Unauthorized'},401);
+      return json(await createSandboxCheckout(env));
+    }
     if(url.pathname==='/admin/printkk/verify' && request.method==='GET'){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);
       const result=await printkkGet('/api/v1/general/ping',{},env);

@@ -92,3 +92,13 @@ Financial/permission decisions still required:
 - https://bfl.ai/legal/flux-api-service-terms
 
 Infrastructure inspection confirmed that the account already has an R2 bucket and the existing digital-sales D1 database. Neither was changed or reused for customer photos. The account-specific storage billing and safe isolation configuration remain unverified. Fetching PrintKK authentication/signature guides from the executor timed out; the OpenAPI business schema was successfully retrieved.
+
+## Approved follow-up connectivity check — December 3, 2026
+
+- Rechecked the existing deployed merchandise Worker and all 11 bindings without reading secret values.
+- A temporary, bearer-protected diagnostic called the existing signed PrintKK GET client from Cloudflare. The ping to /api/v1/general/ping timed out at 15,000 ms. Authentication was not established; a timeout does not prove invalid credentials.
+- Executor requests for the official authentication/signature documentation also timed out. Public PrintKK integration documentation remains accessible through search, but is not proof that the API/account endpoint works.
+- Dashboard access was attempted through the cloud browser; navigation failed with net::ERR_HTTP2_PROTOCOL_ERROR before account settings could be inspected. The resulting browser error page could not be controlled under the browser URL policy. No sign-in, credential replacement or permission change was attempted.
+- Removed the temporary diagnostic immediately. Independently re-read deployed source/settings: diagnostic route absent, existing payment hold present, all original binding names preserved. No statue feature was deployed or activated, no customer photos were uploaded and no paid generation/production request was made.
+
+Next concrete dependency: obtain a successful authenticated PrintKK read and exact product/variant/print-area data. Supplier-side API availability, account eligibility, signing rules and any IP restrictions need confirmation. If dashboard/API access remains unavailable, prepare a support inquiry for the owner to send; no message has been sent on the owner's behalf.

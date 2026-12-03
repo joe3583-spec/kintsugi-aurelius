@@ -1,3 +1,5 @@
+import {statueRoutes} from './statues/service.mjs';
+import {statueReviewPage} from './statues/review-page.mjs';
 import {printkkGet} from './printkk.mjs';
 import {createSandboxCheckout} from './sandbox.mjs';
 import {sandboxPage} from './sandbox-page.mjs';
@@ -52,6 +54,12 @@ export default { async fetch(request,env){
   const origin=request.headers.get('Origin');
   const cors=['https://kintsugiaurelius.com','https://www.kintsugiaurelius.com'].includes(origin)?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{};
   try {
+    const statueResponse=await statueRoutes(request,env);
+    if(statueResponse)return statueResponse;
+    if(url.pathname==='/admin/statues/review' && request.method==='GET'){
+      if(!await admin(request,env))return json({error:'Unauthorized'},401);
+      return new Response(statueReviewPage({turnstileSiteKey:env.STATUE_TURNSTILE_SITE_KEY||''}),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY'}});
+    }
     if(env.SANDBOX_REVIEW_TOKEN && url.pathname==='/sandbox-review/'+env.SANDBOX_REVIEW_TOKEN){
       if(request.method==='GET')return new Response(sandboxPage(env.STRIPE_SANDBOX_PUBLISHABLE_KEY),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY'}});
       if(request.method==='POST')return json(await createSandboxCheckout(env));

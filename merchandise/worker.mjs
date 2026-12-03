@@ -1,5 +1,6 @@
 import {printkkGet} from './printkk.mjs';
 import {createSandboxCheckout} from './sandbox.mjs';
+import {sandboxPage} from './sandbox-page.mjs';
 // Merchandise integration is deliberately held. No production-order API exists here.
 const collections = ['Kintsugi', 'Crest', 'Statue'];
 const types = ['Bookmark', 'Hardcover journal', 'Spiral notebook', 'Desk mat', 'Black T-shirt', 'Black mug'];
@@ -51,6 +52,11 @@ export default { async fetch(request,env){
   const origin=request.headers.get('Origin');
   const cors=['https://kintsugiaurelius.com','https://www.kintsugiaurelius.com'].includes(origin)?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{};
   try {
+    if(env.SANDBOX_REVIEW_TOKEN && url.pathname==='/sandbox-review/'+env.SANDBOX_REVIEW_TOKEN){
+      if(request.method==='GET')return new Response(sandboxPage(env.STRIPE_SANDBOX_PUBLISHABLE_KEY),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY'}});
+      if(request.method==='POST')return json(await createSandboxCheckout(env));
+      return json({error:'Method not allowed'},405);
+    }
     if(url.pathname==='/admin/sandbox/checkout' && request.method==='POST'){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);
       return json(await createSandboxCheckout(env));

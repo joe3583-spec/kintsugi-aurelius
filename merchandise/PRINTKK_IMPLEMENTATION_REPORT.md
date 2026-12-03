@@ -115,3 +115,14 @@ The final deployed Worker source was independently downloaded and checked: Print
 - Separate sandbox Stripe webhook we_1UiSa2GjlZXUEKeHdD9obvky created for completed, asynchronous success and failure events at /webhooks/stripe-sandbox. Signing secret stored encrypted as STRIPE_SANDBOX_WEBHOOK_SECRET. Sandbox receiver rejects live events. Actual Stripe delivery is not yet tested.
 - Earlier missing-key checkpoint is superseded: sandbox server key and webhook signing secret now configured. Publishable key remains absent. Browser embedded form, completed payment and real event delivery remain untested.
 - Live source and all existing bindings preserved; no live sales or supplier production enabled.
+
+
+## Completed embedded sandbox payment — December 3, 2026
+- Configured owner-provided sandbox publishable key as STRIPE_SANDBOX_PUBLISHABLE_KEY. No live key used.
+- Deployed a private capability-protected sandbox page using Stripe.js endive createEmbeddedCheckoutPage. No public storefront purchase button was enabled. Full shipping notice is present.
+- Browser completed the $5.99 test notebook payment using Stripe test Visa 4242 and fictitious customer details. Stripe API independently confirms session cs_test_a0FlvKtL5YauzxHuH2rQTdllbA75RYBnkqxxK5Fu9ez7ljsT2TFWSnttV7: status complete, payment_status paid, livemode false, amount_total 599.
+- Actual Stripe webhook event evt_1UiSfoGjlZXUEKeHgw9OOraV reached Cloudflare. D1 holds the matching session with livemode=0 and status held_sales_not_approved. No supplier production was submitted.
+- Test remained embedded on the private Worker review page. It is not yet mounted on the public KintsugiAurelius.com storefront. No mixed cart or live payment was tested.
+- Tax total was $0.00. Earlier Maryland calculation returned not_collecting; Tax Settings active does not establish tax registration or verified tax collection.
+- All 14 automated tests pass. Private review access is controlled by SANDBOX_REVIEW_TOKEN; token value is not committed.
+- PrintKK connectivity, supplier artwork/variant mapping, actual shipping calculations, mixed carts, Lulu test fulfillment and tax registration remain launch blockers.

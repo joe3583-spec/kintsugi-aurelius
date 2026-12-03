@@ -1,0 +1,94 @@
+# Create Your Own Statue — implementation checkpoint
+
+December 3, 2026. **Partial implementation, not a completed customer feature. No paid image calls, live payments, production orders or subscriptions were initiated.** Existing website artwork, typography, slogan and public shop pages are unchanged.
+
+## Implemented source
+
+- Worker routes for private session creation, consent, normalized photo upload, generation, strict inspection, artwork preview, exact-version approval and deletion. Defaults refuse all uploads/generation until approved adapters, storage, privacy, budget and abuse controls are configured.
+- Fixed server prompt includes every specified statue standard. Customer input is a restricted pedestal name and a correction category, never an unrestricted prompt. Existing statues are not edited, downloaded or regenerated.
+- Candidate OpenAI generation/inspection adapter and Gemini generation adapter. Neither is selected, deployed as an API service, authenticated or tested against real providers. Any candidate adapter must be reachable only through service bindings, with public routes and workers.dev disabled. These implementations follow current official examples; paid account/model compatibility must be verified.
+- Image inspection blocks missing checks, uncertainty or wrong name. This is a probabilistic visual check, not a mathematical guarantee; customer likeness/spelling approval remains mandatory. Empirical accuracy must be measured before claiming automatic design enforcement.
+- Private R2 object keys and session capabilities; no public photo/artwork URL or gallery. Owner hashes, bounded uploads, PNG signature/chunk/CRC checks and metadata removal. Browser decodes JPG/PNG and re-encodes to PNG. The server's PNG parser is not a complete image decoder; provider/normalization validation and a penetration review are still needed before public uploads.
+- Three attempts per statue, including failures, with idempotency and atomic D1 session/global reservation updates. Initial generation plus two correction attempts. Reserved budget is conservative accounting, not a guarantee of the provider invoice; an independently verified provider account cap is an activation prerequisite. No automatic retry after ambiguous provider timeouts.
+- Original photo expires after 24 hours; draft artwork expires after 30 days. Explicit deletion revokes access before removing images. Cleanup code is present but requires a scheduled trigger and verified R2 lifecycle backstop before enabling uploads. No actual customer images are currently stored by this feature.
+- Server-side cart builder deduplicates the proposed $4.99 fee by artwork, checks existing fee receipts and requires approved artwork and supplier previews. Test-only embedded Stripe session builder rejects live keys/responses and unknown shipping. These are tested modules, not connected customer cart endpoints.
+- Print placement requires a verified supplier template; uses contain, never stretch/crop, and rejects upscaling. Documented PrintKK design-payload builder uses imageId/productCode/printAreaCode/isWhole. Bookmarks are rejected.
+- Private review page uses existing Aurelius Imperial font and black/gold styling. It deliberately stops at approved artwork while supplier templates/previews/cart are unverified; no fake product preview or functional-purchase claim.
+- Worker includes disabled-by-default routes and an admin-authenticated review-page route. No public navigation button was added. Production deployment is not included in this checkpoint.
+
+## Verified tests
+
+`node --test merchandise/statues/statues.test.mjs merchandise/*.test.mjs`
+
+30 tests passed at the initial checkpoint: 16 new statue tests and 14 existing merchandise/payment tests. Tests use an actual in-memory SQLite database and simulated private object storage, generator and inspector. Coverage includes cross-owner access, wrong-origin writes, exact artwork approval, replays, failed inspections/attempt caps, deletion during generation, expiry, PNG metadata/corruption, print resolution, duplicate personalization fees, supplier mappings and live-key/payment rejection. Review inline JavaScript parses successfully.
+
+These are not real photo-generation, desktop/mobile browser, personalized Stripe payment or PrintKK fulfillment tests. Existing prior notebook Stripe test evidence is not reused as evidence of personalized checkout.
+
+## Provider comparison
+
+Published capabilities are not measured statue-quality scores. No provider is selected. All three can be called over HTTPS from a Cloudflare Worker; asynchronous jobs or client polling should be added for production resilience rather than relying on one long browser request.
+
+| Candidate | Relevant capability | Current price basis | Corrections and print implications | Commercial/privacy considerations |
+| --- | --- | --- | --- | --- |
+| Gemini Nano Banana 2.1; Gemini 3 Pro Image | Photo editing, multi-turn consistency; Pro emphasizes complex instructions/text. Gemini supports 4K output. Speed claims are qualitative until timed. | Published standard output equivalents: Nano Banana 2.1 $0.113/4K; Pro $0.24/4K, plus inputs/thinking and inspection. | Three 4K outputs: $0.339 or $0.72 output alone. Actual portrait dimensions, failed generations and inspection are additional checks. | Google does not claim ownership of generated content. Paid API data is not used to improve products. Verify billed project, processing terms, retention, and audience restrictions, including the current under-18 API-client restriction. |
+| OpenAI GPT Image 2.6 Sunburst/Flare | Reference-image editing and complex instruction/text support. Compare both models on likeness and eye/name failures. No paid benchmark completed. | Token based; official guide lists $30/million image output tokens. Text/image input and inspection add cost; invoice usage is needed. | Every correction is another generation. Explicit output size/quality required for a meaningful estimate. Larger products may exceed the native image's acceptable print dimensions. | Business services agreement assigns output rights to customer where permitted and does not train on customer content by default. Verify API retention settings and organization eligibility. |
+| BFL FLUX.2 Pro/Max/Flex; FLUX 3 Image as a newer alternative | FLUX.2 supports multi-reference editing; documented output up to 4MP. Newer FLUX 3 documentation lists up to 4K. Likeness/statue fidelity not tested. | Current official pricing page returns blank numerical rates in retrieved content; do not reuse historical Kontext prices as current quotes. Quote/calculator required. | Resolution-dependent pricing; correction and any required upscaling add cost. Older 4MP output may limit large product placement. | Current API terms grant broad input/output rights for product improvement/training. Do not send customer photos under those terms without resolving privacy and disclosures. |
+
+**Suggested evaluation order, not selection:** Compare Gemini Nano Banana 2.1 and OpenAI Sunburst/Flare first using new adult test photographs with permission. Include glasses, smiles, different hairstyles and pedestal names. Record recognizability by the photo owner, every mandatory check, correct-name rate, native dimensions, p50/p95 elapsed time and total billed cost including rejected outputs and inspections. FLUX remains an alternative subject to a current quote and acceptable data terms. No API subscription is assumed necessary; prepaid/billed usage still needs approval.
+
+## $4.99 fee and margin
+
+The fee is a proposal, not an approved price. It must be charged once per approved artwork and tied to durable customer identity plus verified Stripe receipts; current browser-memory capabilities do not yet support account recovery or cross-device reuse. The receipt table and cart helper exist, but authenticated customer-library integration and signed payment-receipt writing remain outstanding. No receipt can be supplied by the customer as proof of payment.
+
+Personalization contribution = $4.99 minus all initial/correction/failed image calls, inspection, rendering/upscaling, storage/operations, payment allocation, tax-service cost and refunds/support. Merchandise contribution separately subtracts exact production, destination/variant shipping and processing costs. Collected tax is not revenue. Account-specific fees are unverified; do not substitute an assumed Stripe rate.
+
+Storage estimate must use measured compressed bytes × retention × stored versions. R2 cost/free-tier eligibility has not been verified in this checkpoint, so there is no claim of zero storage cost. Large desk mats are a specific risk: a 35.4 × 15.7 inch full-area image at 150dpi requires 5310 × 2355 pixels. A smaller statue can be placed within a verified layout, but a 4K image is not automatically suitable for an entire large mat. No upscaling should be presented as recovered detail.
+
+## PrintKK verification
+
+Official OpenAPI JSON was retrieved from https://api-docs.printkk.com/business . It documents:
+
+1. `POST /api/v1/image`: JPG/JPEG/PNG, up to 100 MB, returning an image identifier.
+2. `POST /api/v1/design`: productCode, isWhole and productPrintAreas containing imageId, printAreaCode and imageFillingMode. Design creation is asynchronous.
+3. `POST /api/v1/order`: orderProducts referencing designSpecificationCode and quantity. This requires first creating and resolving the personalized design/variant, not simply passing an arbitrary photo URL to an existing order.
+4. Order creation and wallet payment are distinct operations. Existing credentials permit read-only orders; no attempt was made to expand permissions or pay for production.
+
+This is **documented workflow support**, not an end-to-end compatibility test. Existing signed API reads were reported as HTTP 406/timeouts. Credential authentication, personalized design creation, variant results, accurate supplier mockups, final costs/shipping, supplier photo/artwork retention/deletion and tracking must be verified. There are no verified product-specific PrintKK templates in this feature; unverified candidates are not selectable.
+
+## Work still required before activation
+
+Technical work that does not itself authorize spending:
+
+1. Resolve PrintKK API connectivity using the existing account; obtain exact available product/variant/print-area data and native image requirements. Avoid copying legacy Printify dimensions into PrintKK templates.
+2. Provision/configure dedicated private R2 storage and isolated D1 tables, verify access and usage costs, configure Turnstile/server rate limits and a scheduled cleanup plus R2 expiry policy. Keep approved existing artwork elsewhere unchanged.
+3. After a provider is chosen, finish its adapter and validation benchmark, including image normalization/security, usage logging, asynchronous jobs, timeout recovery and controlled correction handling. Current code regenerates from the original photo with a correction category, so it may change more than the requested region; revision-preserving edits require implementation and testing.
+4. Implement supplier upload/design polling, exact production-file composition, preview generation from the same production-file hash, product-preview approval endpoints and cart endpoints. No generic mocked product overlays can substitute for verified PrintKK geometry.
+5. Connect customer accounts/My Library to approved artwork and fee receipts, including later orders and cross-device access. Add signed, idempotent Stripe test event handling for personalized carts and durable order/fee reconciliation. Existing merchandise webhook continues holding payments and never calls production.
+6. Mount the feature on KintsugiAurelius.com with same-origin API routing. Current site is GitHub Pages and merchandise API is a separate Worker; same-domain routing must be configured and tested. Private source review does not establish public integration.
+7. Complete new-photo end-to-end tests, mobile/desktop browser checks, real personalized Stripe test payments and webhook retries, supplier sandbox/unpaid design-order compatibility, notifications/tracking and book/Lulu regression checks. Physical samples require separate spending approval.
+
+Financial/permission decisions still required:
+
+- Provider choice and capped paid evaluation budget. No financial approval is being requested until actual provider/account readiness and a concrete test budget are presented.
+- Confirm acceptable provider privacy terms and customer-facing retention. These notices are draft implementation copy, not verified deployed policy.
+- Verify generation/correction/storage/processing and delivered product costs; approve the final one-time fee and retail prices.
+- Authorize PrintKK order-write credentials/payment funding only when fulfillment tests are ready.
+- Explicit final approval before live personalized sales. Tax readiness remains an existing shop prerequisite.
+
+## Primary sources reviewed
+
+- https://api-docs.printkk.com/business
+- https://api-docs.printkk.com/custom/authentication.html
+- https://api-docs.printkk.com/custom/signature.html
+- https://www.printkk.com/help/faqs/1821347686071091562
+- https://ai.google.dev/gemini-api/docs/pricing
+- https://ai.google.dev/gemini-api/docs/image-generation
+- https://ai.google.dev/gemini-api/terms
+- https://developers.openai.com/api/docs/guides/image-generation
+- https://developers.openai.com/api/docs/pricing
+- https://openai.com/policies/services-agreement/
+- https://docs.bfl.ai/quick_start/pricing
+- https://docs.bfl.ai/flux_2/flux2_image_editing
+- https://bfl.ai/legal/flux-api-service-terms
+
+Infrastructure inspection confirmed that the account already has an R2 bucket and the existing digital-sales D1 database. Neither was changed or reused for customer photos. The account-specific storage billing and safe isolation configuration remain unverified. Fetching PrintKK authentication/signature guides from the executor timed out; the OpenAPI business schema was successfully retrieved.

@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS ka_statue_sessions (
 CREATE TABLE IF NOT EXISTS ka_statue_attempts (
  id TEXT PRIMARY KEY, session_id TEXT NOT NULL, request_key TEXT NOT NULL,
  state TEXT NOT NULL, reserved_microusd INTEGER NOT NULL,
- created_at INTEGER NOT NULL, completed_at INTEGER, usage_json TEXT,
+ created_at INTEGER NOT NULL, completed_at INTEGER, usage_json TEXT, request_hash TEXT, parent_artwork TEXT, error_code TEXT,
  UNIQUE(session_id,request_key)
 );
 CREATE TABLE IF NOT EXISTS ka_statue_artwork (
@@ -31,4 +31,10 @@ CREATE TABLE IF NOT EXISTS ka_statue_previews (
  template_id TEXT NOT NULL, production_key TEXT NOT NULL, preview_key TEXT NOT NULL,
  production_sha256 TEXT NOT NULL, supplier_design TEXT,
  customer_approved INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS ka_statue_owner_expiry ON ka_statue_sessions(owner_hash, expires_at);
+CREATE INDEX IF NOT EXISTS ka_statue_expiry ON ka_statue_sessions(expires_at);
+CREATE TABLE IF NOT EXISTS ka_statue_session_limits (
+ identity_hash TEXT PRIMARY KEY, day TEXT NOT NULL, sessions INTEGER NOT NULL DEFAULT 0
 );

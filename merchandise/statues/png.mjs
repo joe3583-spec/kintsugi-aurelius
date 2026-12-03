@@ -34,3 +34,30 @@ export function cleanPng(input,{minEdge=256,maxPixels=24000000}={}) {
  return {bytes:out,width,height,mime:'image/png'};
 }
 export async function digest(value) {const bytes=typeof value==='string'?new TextEncoder().encode(value):value;return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
+
+// Decode incrementally to reject forged PNGs and decompression bombs before storage.
+// The renderer only accepts non-interlaced PNG, which browser canvas produces.
+export async function validatePng(input,options={}) {
+ const image=cleanPng(input,options),b=image.bytes;
+ const view=new DataView(b.buffer,b.byteOffset,b.byteLength),depth=b[24],color=b[25];
+ const channels={0:1,2:3,3:1,4:2,6:4}[color];
+ const depths=color===3?[1,2,4,8]:color===0?[1,2,4,8,16]:[8,16];
+ invariant(channels&&depths.includes(depth),'UNSUPPORTED_PNG');
+ const rowSize=1+Math.ceil(image.width*channels*depth/8),expected=rowSize*image.height;
+ invariant(expected<=200000000,'PHOTO_DIMENSIONS_INVALID');
+ const idat=[];let offset=8,palette=false,endedData=false;
+ while(offset+12<=b.length){const size=view.getUint32(offset),type=String.fromCharCode(...b.subarray(offset+4,offset+8));
+  if(type==='PLTE'){invariant(size>0&&size%3===0&&size<=768&&!idat.length,'INVALID_PNG');palette=true;}
+  if(type==='IDAT'){invariant(!endedData,'INVALID_PNG');idat.push(b.subarray(offset+8,offset+8+size));}
+  else if(idat.length)endedData=true;
+  offset+=size+12;
+ }
+ invariant(color!==3||palette,'INVALID_PNG');
+ const compressed=new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'));
+ const reader=compressed.getReader();let seen=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;invariant(seen+value.length<=expected,'INVALID_PNG_PIXELS');
+  for(let i=(rowSize-seen%rowSize)%rowSize;i<value.length;i+=rowSize)invariant(value[i]<=4,'INVALID_PNG_PIXELS');
+  seen+=value.length;
+ }}catch(e){await reader.cancel().catch(()=>{});if(e.status)throw e;invariant(false,'INVALID_PNG_PIXELS');}
+ invariant(seen===expected,'INVALID_PNG_PIXELS');return image;
+}

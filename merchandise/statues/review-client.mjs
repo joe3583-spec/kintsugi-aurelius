@@ -1,0 +1,38 @@
+// This function is serialized into the private review page; no credentials are embedded.
+export function reviewClient(siteKey, apiBase) {
+ const el=id=>document.getElementById(id), storageKey='ka-statue-session-v1';
+ let session,token,artworkId,challengeToken,widget,busy=false,objectUrl,availability,current,poll;
+ const messages={GENERATION_LIMIT_OR_BUSY:'Your generation limit has been reached, or an attempt is still running.',GENERATION_NOT_AVAILABLE:'Statue generation is awaiting final setup.',PRIVATE_REVIEW_ONLY:'Enter your private review access code.',CHALLENGE_FAILED:'Please complete the security check again.',SESSION_LIMIT_REACHED:'Today’s upload limit has been reached.',NOT_FOUND:'This private session has expired or was deleted.',PHOTO_EXPIRED:'Your original photograph has expired. Delete this session to start again.',GENERATION_STATUS_UNCERTAIN:'We could not confirm this attempt. It will not be charged again automatically.',DESIGN_CHECK_FAILED:'The artwork did not pass our design checks. You can request a correction if attempts remain.'};
+ function status(text){el('status').textContent=text;}
+ function error(e){status(messages[e.message]||'This step could not be completed. Your existing artwork remains available. Please try checking the session again.');}
+ async function api(path,options={}){const r=await fetch(apiBase+'/statues/'+path,{...options,headers:{...(token?{Authorization:'Bearer '+token}:{}),...options.headers}});if(!r.ok){let d;try{d=await r.json();}catch{}throw Error(d?.error||'UNAVAILABLE');}return r;}
+ const json=async(path,body,headers={})=>(await api(path,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)})).json();
+ function save(){sessionStorage.setItem(storageKey,JSON.stringify({session,token}));}
+ async function normalizedPhoto(file){if(!file||!['image/jpeg','image/png'].includes(file.type)||file.size>12*1024*1024)throw Error('INVALID_PHOTO');const bitmap=await createImageBitmap(file);if(bitmap.width<256||bitmap.height<256||bitmap.width*bitmap.height>24000000){bitmap.close();throw Error('INVALID_PHOTO');}const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob||blob.size>12*1024*1024)throw Error('INVALID_PHOTO');return blob;}
+ async function refresh(){
+  clearTimeout(poll);if(!session)return;
+  current=await(await api('sessions/'+session)).json();
+  el('delete').hidden=false;el('check').hidden=false;el('start-generation').hidden=current.state!=='uploaded'||!availability.ready;el('upload').hidden=current.state!=='created';
+  el('review').hidden=!current.artworkId;el('products').hidden=current.state!=='approved';
+  el('corrections').hidden=current.attempts===0||current.state==='approved';
+  el('remaining').textContent=current.attemptsRemaining+' attempts remaining.';
+  el('correct').disabled=busy||!availability.ready||current.state==='generating'||current.attemptsRemaining<1;
+  el('approve').disabled=busy||current.state!=='review';
+  if(current.artworkId&&artworkId!==current.artworkId){const image=await api('sessions/'+session+'/artwork');if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(await image.blob());el('artwork').src=objectUrl;artworkId=current.artworkId;el('likeness').checked=false;}
+  if(current.state==='generating'){
+   if(current.latestAttempt?.state==='uncertain'){status(messages.GENERATION_STATUS_UNCERTAIN);return;}
+   status('Creating and checking your statue. You can return to this tab while it finishes.');poll=setTimeout(()=>refresh().catch(error),3000);
+  }else if(current.state==='approved')status('Artwork approved. Personalized purchases remain disabled.');
+  else if(current.latestAttempt?.state==='failed')status('This attempt could not produce verified artwork. Choose a correction if attempts remain.');
+  else if(current.artworkId)status('Your artwork is ready. Check your likeness and engraved name before approval.');
+  else if(current.state==='uploaded')status(availability.ready?'Photograph uploaded. Select Create my statue to continue.':'Your photograph is private. Generation is awaiting final setup.');
+ }
+ async function generate(correction){if(busy)return;busy=true;el('correct').disabled=true;el('approve').disabled=true;try{status('Starting your statue…');await json('sessions/'+session+'/generate',correction?{correction}:{},{'Idempotency-Key':crypto.randomUUID()});}catch(e){error(e);}finally{busy=false;await refresh().catch(error);}}
+ el('upload').onsubmit=async event=>{event.preventDefault();if(busy)return;busy=true;el('generate').disabled=true;try{const photo=await normalizedPhoto(el('photo').files[0]);if(!session){const created=await json('sessions',{name:el('name').value,permission:el('permission').checked,processingConsent:el('consent').checked,adult:el('adult').checked,policyVersion:'ka-statue-v1',challenge:challengeToken},{'X-Statue-Review-Token':el('review-code').value});session=created.id;token=created.token;save();}await api('sessions/'+session+'/photo',{method:'PUT',headers:{'Content-Type':'image/png'},body:photo});busy=false;if(availability.ready)await generate();else await refresh();}catch(e){if(e.message==='INVALID_PHOTO')status('Choose a clear JPG or PNG up to 12 MB, between 256 pixels and 24 megapixels.');else error(e);if(widget!==undefined)window.turnstile.reset(widget);}finally{busy=false;el('generate').disabled=false;}};
+ el('start-generation').onclick=()=>generate();
+ el('correct').onclick=()=>generate(el('correction').value);
+ el('check').onclick=()=>refresh().catch(error);
+ el('approve').onclick=async()=>{if(busy)return;if(!el('likeness').checked){status('Confirm your artwork and name approval first.');return;}busy=true;try{await json('sessions/'+session+'/approve',{artworkId,approved:true,likenessApproved:true});await refresh();}catch(e){error(e);}finally{busy=false;}};
+ el('delete').onclick=async()=>{if(busy)return;busy=true;try{await api('sessions/'+session,{method:'DELETE'});sessionStorage.removeItem(storageKey);clearTimeout(poll);if(objectUrl)URL.revokeObjectURL(objectUrl);session=token=artworkId=null;el('review').hidden=el('products').hidden=el('corrections').hidden=el('delete').hidden=el('check').hidden=true;el('artwork').removeAttribute('src');el('photo').value='';el('name').value='';el('upload').hidden=false;el('inputs').disabled=true;status('Your private images have been deleted. Reload to begin a new session.');}catch(e){error(e);}finally{busy=false;}};
+ (async()=>{try{availability=await(await api('status')).json();const stored=JSON.parse(sessionStorage.getItem(storageKey)||'null');if(stored&&/^[a-f0-9]{64}$/.test(stored.token)&&/^[a-f0-9-]{36}$/.test(stored.session)){session=stored.session;token=stored.token;await refresh();el('start-generation').hidden=current.state!=='uploaded'||!availability.ready;return;}if(!availability.uploadsReady||!siteKey){status('Private setup is in progress. Uploads and purchases are unavailable.');return;}status('Add your photograph and pedestal name.');const started=Date.now();const timer=setInterval(()=>{if(window.turnstile){clearInterval(timer);widget=window.turnstile.render('#challenge',{sitekey:siteKey,action:'statue-session',callback:t=>{challengeToken=t;el('inputs').disabled=false;},'expired-callback':()=>{challengeToken=undefined;el('inputs').disabled=true;}});}else if(Date.now()-started>20000){clearInterval(timer);status('The security check could not load. Please reload this page.');}},200);}catch(e){error(e);}})();
+}

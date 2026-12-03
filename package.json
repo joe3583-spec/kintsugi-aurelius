@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"dev":"node merchandise/statues/preview-server.mjs","test":"node --test merchandise/statues/statues.test.mjs merchandise/*.test.mjs"}}

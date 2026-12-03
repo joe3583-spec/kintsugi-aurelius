@@ -17,7 +17,7 @@ test('checkout fails closed for all methods, even forged approval flags',async()
  for(const method of ['GET','POST','PUT'])assert.equal((await worker.fetch(req('/checkout',{method}),{...env,SALES_ENABLED:'true',PRODUCTION_ENABLED:'true'})).status,403);
 });
 test('admin access rejects missing and incorrect credentials',async()=>{
- for(const path of ['/admin/verify','/admin/blueprints']){
+ for(const path of ['/admin/verify','/admin/blueprints','/admin/printkk/verify','/admin/printkk/products']){
   assert.equal((await worker.fetch(req(path),env)).status,401);
   assert.equal((await worker.fetch(req(path,{headers:{Authorization:'Bearer wrong'}}),env)).status,401);
  }
@@ -41,11 +41,13 @@ test('paid merchandise stays held; no production calls; event insert is idempote
  globalThis.fetch=async()=>{calls++;throw Error('No supplier writes allowed');};
  const DB={prepare(sql){assert.match(sql,/INSERT OR IGNORE/);return{bind(id,session,live,status){return{async run(){if(!records.has(id))records.set(id,{session,live,status});}};}};}};
  try{
- const body=JSON.stringify({id:'evt_merch',livemode:false,type:'checkout.session.completed',data:{object:{id:'cs_fixture',metadata:{fulfillment_provider:'printify'},payment_status:'paid'}}});
+ for(const provider of ['printify','printkk']){
+ const body=JSON.stringify({id:'evt_merch_'+provider,livemode:false,type:'checkout.session.completed',data:{object:{id:'cs_fixture_'+provider,metadata:{fulfillment_provider:provider},payment_status:'paid'}}});
  for(let i=0;i<2;i++){
   const r=await worker.fetch(req('/webhooks/stripe',{method:'POST',body,headers:{'Stripe-Signature':await signature(body)}}),{...env,DB});
   assert.equal((await r.json()).productionSubmitted,false);
  }
- assert.equal(records.size,1);assert.equal(calls,0);
+ }
+ assert.equal(records.size,2);assert.equal(calls,0);
  }finally{globalThis.fetch=original;}
 });

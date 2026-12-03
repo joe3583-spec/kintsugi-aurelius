@@ -1,0 +1,19 @@
+sku,collection,product,referenceManufacturingCost,proposedRetailPrice,actualManufacturingCost,shippingCost,stripeFee,profit,profitMargin,status,purchasable
+kintsugi-notebook,Kintsugi,Spiral notebook,2.72,5.99,,,,,,verification_pending,False
+kintsugi-desk-mat,Kintsugi,Computer desk mat,3.7,9.99,,,,,,verification_pending,False
+kintsugi-mug,Kintsugi,Coffee mug,2.71,9.99,,,,,,verification_pending,False
+kintsugi-tshirt,Kintsugi,T-shirt,8.9,17.99,,,,,,verification_pending,False
+kintsugi-sweatshirt,Kintsugi,Crewneck sweatshirt,17.79,29.99,,,,,,verification_pending,False
+kintsugi-hoodie,Kintsugi,Hoodie,19.9,34.99,,,,,,verification_pending,False
+crest-notebook,Crest,Spiral notebook,2.72,5.99,,,,,,verification_pending,False
+crest-desk-mat,Crest,Computer desk mat,3.7,9.99,,,,,,verification_pending,False
+crest-mug,Crest,Coffee mug,2.71,9.99,,,,,,verification_pending,False
+crest-tshirt,Crest,T-shirt,8.9,17.99,,,,,,verification_pending,False
+crest-sweatshirt,Crest,Crewneck sweatshirt,17.79,29.99,,,,,,verification_pending,False
+crest-hoodie,Crest,Hoodie,19.9,34.99,,,,,,verification_pending,False
+statue-notebook,Statue,Spiral notebook,2.72,5.99,,,,,,verification_pending,False
+statue-desk-mat,Statue,Computer desk mat,3.7,9.99,,,,,,verification_pending,False
+statue-mug,Statue,Coffee mug,2.71,9.99,,,,,,verification_pending,False
+statue-tshirt,Statue,T-shirt,8.9,17.99,,,,,,verification_pending,False
+statue-sweatshirt,Statue,Crewneck sweatshirt,17.79,29.99,,,,,,verification_pending,False
+statue-hoodie,Statue,Hoodie,19.9,34.99,,,,,,verification_pending,False

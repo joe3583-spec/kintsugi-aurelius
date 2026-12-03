@@ -1,0 +1,77 @@
+# PrintKK implementation report
+
+Reviewed December 2, 2026 (US Eastern). **Partial implementation; not ready for sales.**
+
+## Account and credentials
+
+- Signed into PrintKK as joe3583@gmail.com; dashboard identifies the Free plan.
+- Created `Kintsugi Aurelius Cloudflare` API credential after owner approval and email verification.
+- Images, products and designs have full access; orders are read-only. No paid production orders can be submitted using this credential.
+- Stored `PRINTKK_API_KEY` and `PRINTKK_SECRET_KEY` as encrypted secrets on Cloudflare Worker `ka-merchandise`. No credential values are included in this repository.
+- API authentication is **not verified**. Actual signed Cloudflare-to-PrintKK ping returned HTTP 406; subsequent attempts timed out. Connection must be resolved before catalog synchronization or fulfillment claims.
+- Public white-label policy: https://www.printkk.com/help/shipping-fulfillment/1777869927333363713 . Packaging has not been verified with a sample order.
+
+## Website and catalog
+
+- Retained existing page layout, Aurelius Imperial font, original design board and existing product preview crops.
+- Removed bookmark and hardcover journal cards from the active page. Preserved six original cards in `archived-bookmark-journal-previews.html`; original artwork files are unchanged.
+- Retained notebook, desk mat, mug and shirt cards in each collection; added sweatshirt and hoodie slots for each collection. Total: 18 inactive entries, six per collection. New garment slots explicitly say preview pending; no replacement artwork was generated.
+- Proposed prices are $5.99 notebook, $9.99 desk mat, $9.99 mug, $17.99 shirt, $29.99 sweatshirt and $34.99 hoodie, consistently across collections. These are proposals, not activated checkout prices.
+- Added the owner's complete Shipping & Fulfillment Notice to the shop. Cart/checkout placement is outstanding because there is no working merchandise or mixed cart checkout.
+- Removed old Printify-specific size/options claims from the storefront pending verified PrintKK selections. Actual colours, sizes, size charts, dimensions, materials, finishes and print files remain unresolved.
+- No PrintKK designs were created or synced. Storefront slots are not supplier-ready production designs.
+
+## Backend implementation and tests
+
+- Added PrintKK GET client using the official signature rules: ascending ASCII parameter order, Java-style nested serialization, millisecond timestamp, HMAC-SHA256, `api-key` header, and bounded request timeout.
+- Added existing-admin-protected `/admin/printkk/verify` and `/admin/printkk/products` routes. No public supplier proxy or order-writing endpoint was added.
+- Added PrintKK credential status to `/health` without returning secrets; authentication verified remains false.
+- Preserved Printify credentials, read endpoints and legacy mappings. No fulfillment switchover was made.
+- Stripe signed merchandise events tagged either Printify or PrintKK are held and deduplicated by event ID; unrelated book events remain ignored by this merchandise service.
+- Ten local tests passed: canonical serialization, independently calculated HMAC, credential placement, missing credentials, HTTP/application errors, admin access rejection, valid/tampered/stale Stripe signatures, checkout lock, unrelated book events, duplicate merchandise events and zero supplier calls for held payments.
+- Worker deployment succeeded. The temporary diagnostic endpoint was removed from final code.
+- These are automated unit/synthetic tests, **not Stripe test-mode payments or successful supplier API tests**.
+
+## Shipping, actual costs and profit
+
+`printkk-cost-review.csv` and `printkk-proposed-catalog.json` enumerate all 18 entries. Actual cost, shipping, fees, profit and margin fields remain blank because they have not been verified. Reference production costs must not be treated as delivered costs.
+
+PrintKK public catalog lists notebook $2.72, US shirt $8.90, US sweatshirt $17.79–$21.05 and US hoodie $19.90–$20.90. The variant ranges matter. They do not establish API order pricing or shipping eligibility. Reference desk-mat $3.70 and mug $2.71 remain unverified in this implementation.
+
+Public apparel pages advertise free shipping for the selected US candidates. **API eligibility is not verified and free shipping is not advertised on our shop.** USPS/UPS/FedEx options, first/additional-item charges, mixed-product packing and combined-order rates are unverified. The inspected public API specification contains order creation/payment/shipment endpoints but no separate shipping-quote endpoint; an unpaid order workflow or supplier-confirmed alternative must be established before checkout.
+
+Per-order calculation once actual costs are available:
+
+- Customer total = merchandise + charged shipping + applicable tax.
+- Profit = merchandise + charged shipping − manufacturing − supplier shipping − payment processing − tax-service/fulfillment/other expenses. Collected tax is not profit.
+- Profit margin = profit / (merchandise + charged shipping), excluding collected tax.
+
+Actual Stripe contracted fees have not been established. No assumed fee schedule or profit estimates have been presented as verified results. No higher prices were implemented.
+
+## Stripe, tax and Lulu preservation
+
+- Connected Stripe account remains Vision to Motion. Connector currently exposes live mode only; no test account was available, so no real Stripe test-mode Checkout session was completed.
+- No Stripe products, prices, payment links, tax settings, book service, audiobook service, digital access code or Lulu configuration were changed.
+- Maryland tax approval and Stripe registration readiness have not been established during this session. Live merchandise checkout remains blocked.
+- Existing Lulu integration was preserved by leaving its code/configuration untouched. An actual Lulu sandbox order, mixed book/merchandise checkout, notifications and shipment tracking were **not tested**.
+- No samples, subscriptions, inventory, paid production orders or paid API calculations were purchased.
+
+## Remaining launch blockers
+
+1. Resolve PrintKK API HTTP 406/timeouts and obtain successful signed product reads.
+2. Select exact products/variants, verify print requirements and recover standalone production artwork. The composite design board is not automatically a production master.
+3. Create and verify all 18 PrintKK designs and variant mappings; obtain accurate shipping quotes and API free-shipping confirmation.
+4. Verify actual costs and Stripe fees, calculate delivered totals/profit/margins, and request approval only if proposed retail prices must increase.
+5. Connect Stripe test mode, establish Maryland readiness, implement on-site payment entry and a mixed cart, then test provider-specific shipping, payment-to-order dispatch, idempotent retries and notifications.
+6. Order-writing permissions and funding/payment authorization remain separate from this read-only-order credential. Do not spend or enable production without the owner's authorization.
+7. Run actual desktop/mobile cart and checkout tests, Lulu sandbox regression tests and tracking tests before launch.
+
+## Primary references
+
+- https://api-docs.printkk.com/business
+- https://api-docs.printkk.com/custom/signature.html
+- https://api-docs.printkk.com/custom/authentication.html
+- https://www.printkk.com/print-on-demand/spiral-notebooks
+- https://www.printkk.com/print-on-demand/apparels
+- https://www.printkk.com/help/shipping-fulfillment/1821347686071087594
+

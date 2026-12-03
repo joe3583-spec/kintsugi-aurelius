@@ -1,46 +1,69 @@
 {
   "verifiedOn": "2026-12-03",
-  "note": "Supplier-listed colors are not confirmed live stock or orderable variants. Concepts are not production mockups.",
+  "note": "Artwork background color is distinct from the physical product color. No recolored production files or supplier mockups are currently approved.",
   "products": [
     {
       "sku": "kintsugi-notebook",
       "preview": "merchandise/previews/kintsugi-notebook-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [],
-      "colorSource": null,
       "stockVerified": false,
-      "checkoutEnabled": false
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "kintsugi-desk-mat",
       "preview": "merchandise/previews/kintsugi-desk-mat-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [],
-      "colorSource": null,
       "stockVerified": false,
-      "checkoutEnabled": false
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "kintsugi-tshirt",
       "preview": "merchandise/previews/kintsugi-tshirt-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "White"
       ],
-      "colorSource": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "kintsugi-mug",
       "preview": "merchandise/previews/kintsugi-mug-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "Red",
         "Navy Blue",
@@ -51,76 +74,118 @@
         "Yellow",
         "Sky Blue"
       ],
-      "colorSource": "https://www.printkk.com/product/info/side-accent-mug",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/side-accent-mug",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "kintsugi-sweatshirt",
       "preview": "merchandise/previews/kintsugi-sweatshirt-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "White"
       ],
-      "colorSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "kintsugi-hoodie",
       "preview": "merchandise/previews/kintsugi-hoodie-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "White",
         "Heather Grey"
       ],
-      "colorSource": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "crest-notebook",
       "preview": "merchandise/previews/crest-notebook-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [],
-      "colorSource": null,
       "stockVerified": false,
-      "checkoutEnabled": false
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "crest-desk-mat",
       "preview": "merchandise/previews/crest-desk-mat-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [],
-      "colorSource": null,
       "stockVerified": false,
-      "checkoutEnabled": false
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "crest-tshirt",
       "preview": "merchandise/previews/crest-tshirt-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "White"
       ],
-      "colorSource": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "crest-mug",
       "preview": "merchandise/previews/crest-mug-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "Red",
         "Navy Blue",
@@ -131,76 +196,118 @@
         "Yellow",
         "Sky Blue"
       ],
-      "colorSource": "https://www.printkk.com/product/info/side-accent-mug",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/side-accent-mug",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "crest-sweatshirt",
       "preview": "original-emblem.jpg",
       "previewKind": "artwork_only",
       "picturedColor": null,
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "White"
       ],
-      "colorSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "crest-hoodie",
       "preview": "merchandise/previews/crest-hoodie-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "White",
         "Heather Grey"
       ],
-      "colorSource": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "statue-notebook",
       "preview": "merchandise/previews/statue-notebook-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [],
-      "colorSource": null,
       "stockVerified": false,
-      "checkoutEnabled": false
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "statue-desk-mat",
       "preview": "merchandise/previews/statue-desk-mat-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [],
-      "colorSource": null,
       "stockVerified": false,
-      "checkoutEnabled": false
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "statue-tshirt",
       "preview": "merchandise/previews/statue-tshirt-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "White"
       ],
-      "colorSource": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "statue-mug",
       "preview": "merchandise/previews/statue-mug-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "Red",
         "Navy Blue",
@@ -211,36 +318,55 @@
         "Yellow",
         "Sky Blue"
       ],
-      "colorSource": "https://www.printkk.com/product/info/side-accent-mug",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/side-accent-mug",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "statue-sweatshirt",
       "preview": "merchandise/previews/statue-sweatshirt-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "White"
       ],
-      "colorSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     },
     {
       "sku": "statue-hoodie",
       "preview": "merchandise/previews/statue-hoodie-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
-      "listedColors": [
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [
         "Black",
         "White",
         "Heather Grey"
       ],
-      "colorSource": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
-      "stockVerified": false,
-      "checkoutEnabled": false
+      "physicalColorSource": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": false,
+        "productionEnabled": false
+      }
     }
   ]
 }

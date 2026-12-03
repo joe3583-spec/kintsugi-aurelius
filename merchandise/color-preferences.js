@@ -1,7 +1,8 @@
-// Color preferences only. Purchases remain disabled until exact variants and previews are verified.
-for(const select of document.querySelectorAll('[data-product-color]')){
- const card=select.closest('[data-sku]'),key='ka-merch-color:'+card.dataset.sku,note=card.querySelector('[data-color-note]');
- try{const saved=localStorage.getItem(key);if([...select.options].some(x=>x.value===saved))select.value=saved;}catch{}
- function update(){const selected=select.value;card.dataset.selectedColor=selected;note.textContent=card.dataset.previewKind==='artwork-only'?'Selected: '+selected+'. Crest artwork is shown; the sweatshirt preview is still being prepared. Ordering remains closed.':selected==='Black'?'Design concept shown in Black. Final product preview and availability are confirmed before ordering.':'Selected: '+selected+'. The design concept pictured is Black; a matching '+selected+' product preview is not available yet. Ordering remains closed.';try{localStorage.setItem(key,selected);}catch{}}
- select.addEventListener('change',update);update();
+// Legacy garment-color preferences are intentionally retired.
+// Artwork background colors require reviewed layers and supplier-verified print files.
+// Black/gold remains the exact approved master; do not simulate recoloring a product photograph.
+for(const select of document.querySelectorAll('[data-artwork-background]')){
+ select.value='black';select.disabled=true;
+ const card=select.closest('[data-sku]'),note=card.querySelector('[data-color-note]');
+ if(note)note.textContent='Black & Gold is shown. Printed artwork background colors are being verified; color previews and matching print files are not available yet.';
 }

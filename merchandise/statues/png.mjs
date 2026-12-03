@@ -1,3 +1,4 @@
+import * as zlib from 'node:zlib';
 import {invariant} from './policy.mjs';
 const signature=[137,80,78,71,13,10,26,10];
 export async function boundedBytes(request,max) {
@@ -8,10 +9,11 @@ export async function boundedBytes(request,max) {
  catch(e){await reader.cancel();throw e;}
  const bytes=new Uint8Array(total);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.length;}return bytes;
 }
-function crc32(bytes) {let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
+const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0;});
+function crc32(bytes){if(typeof zlib.crc32==='function')return zlib.crc32(bytes)>>>0;let c=0xffffffff;for(let i=0;i<bytes.length;i++)c=crcTable[(c^bytes[i])&255]^(c>>>8);return (c^0xffffffff)>>>0;}
 // Browser decodes/re-encodes JPG/PNG before upload. Remove ancillary metadata on the server too.
 export function cleanPng(input,{minEdge=256,maxPixels=24000000}={}) {
- const b=new Uint8Array(input);invariant(signature.every((v,i)=>b[i]===v),'PNG_REQUIRED');
+ const b=input instanceof Uint8Array?input:new Uint8Array(input);invariant(signature.every((v,i)=>b[i]===v),'PNG_REQUIRED');
  const v=new DataView(b.buffer,b.byteOffset,b.byteLength);let offset=8,width,height,ended=false,hasData=false;const chunks=[b.slice(0,8)];
  while(offset+12<=b.length){
   const len=v.getUint32(offset);invariant(len<=b.length-offset-12,'INVALID_PNG');
@@ -35,7 +37,7 @@ export function cleanPng(input,{minEdge=256,maxPixels=24000000}={}) {
 }
 export async function digest(value) {const bytes=typeof value==='string'?new TextEncoder().encode(value):value;return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
 
-// Decode incrementally to reject forged PNGs and decompression bombs before storage.
+// Decode with a strict output bound to reject forged PNGs and decompression bombs.
 // The renderer only accepts non-interlaced PNG, which browser canvas produces.
 export async function validatePng(input,options={}) {
  const image=cleanPng(input,options),b=image.bytes;
@@ -53,11 +55,12 @@ export async function validatePng(input,options={}) {
   offset+=size+12;
  }
  invariant(color!==3||palette,'INVALID_PNG');
- const compressed=new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'));
- const reader=compressed.getReader();let seen=0;
- try{for(;;){const {done,value}=await reader.read();if(done)break;invariant(seen+value.length<=expected,'INVALID_PNG_PIXELS');
-  for(let i=(rowSize-seen%rowSize)%rowSize;i<value.length;i+=rowSize)invariant(value[i]<=4,'INVALID_PNG_PIXELS');
-  seen+=value.length;
- }}catch(e){await reader.cancel().catch(()=>{});if(e.status)throw e;invariant(false,'INVALID_PNG_PIXELS');}
- invariant(seen===expected,'INVALID_PNG_PIXELS');return image;
+ // Native bounded inflate avoids per-chunk stream overhead on short Worker CPU budgets.
+ // Keep decoded pixels below 64 MiB so compressed files cannot exhaust Worker memory.
+ invariant(expected<=64*1024*1024,'PHOTO_DIMENSIONS_INVALID');
+ if(typeof zlib.inflateSync==='function'){
+  let raw;try{const data=new Uint8Array(idat.reduce((n,x)=>n+x.length,0));let p=0;for(const x of idat){data.set(x,p);p+=x.length;}raw=zlib.inflateSync(data,{maxOutputLength:expected+1});}catch{invariant(false,'INVALID_PNG_PIXELS');}
+  invariant(raw.length===expected,'INVALID_PNG_PIXELS');for(let p=0;p<raw.length;p+=rowSize)invariant(raw[p]<=4,'INVALID_PNG_PIXELS');return image;
+ }
+ invariant(false,'PNG_DECODER_UNAVAILABLE',503);
 }

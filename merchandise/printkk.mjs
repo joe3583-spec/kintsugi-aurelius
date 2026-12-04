@@ -11,7 +11,7 @@ export async function printkkGet(path,params,env){
  const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode('GET\n'+path+'\n'+canonical));
  const signature=Array.from(new Uint8Array(sig),b=>b.toString(16).padStart(2,'0')).join('');
  const query=new URLSearchParams(Object.entries(data).map(([k,v])=>[k,String(v)]));query.set('signature',signature);
- const response=await fetch('https://api.printkk.com'+path+'?'+query,{headers:{'api-key':env.PRINTKK_API_KEY},signal:AbortSignal.timeout(15000)});
+ const response=await fetch('https://api.printkk.com'+path+'?'+query,{headers:{'api-key':env.PRINTKK_API_KEY,'Accept':'application/json'},signal:AbortSignal.timeout(15000)});
  if(!response.ok)throw Error('PRINTKK_HTTP_'+response.status);
  const result=await response.json();
  if(result.success===false)throw Error('PRINTKK_API_REJECTED');

@@ -19,7 +19,7 @@ test('signed payment data must contain completed automatic tax and reconcile exa
  for(const bad of [{automatic_tax:{enabled:false,status:'complete'}},{automatic_tax:{enabled:true,status:'requires_location_inputs'}},{amount_total:530},{total_details:{amount_tax:-1}},{total_details:{amount_tax:30,amount_shipping:100}}])assert.equal(completedTax({...session,...bad}),false);
 });
 test('book controls activate only matching available products at the existing store origin',()=>{
- const p={sku:'the-house/ebook',available:true,url:'https://ka-digital-store.joe3583.workers.dev/buy/the-house/ebook'};
+ const p={sku:'the-house/ebook',amount:499,currency:'usd',available:true,url:'https://ka-digital-store.joe3583.workers.dev/buy/the-house/ebook'};
  assert.equal(purchaseURL(p,p.sku),p.url);
- for(const change of [{available:false},{sku:'the-house/bundle'},{url:'https://evil.example/buy/the-house/ebook'},{url:p.url+'?price=1'}])assert.equal(purchaseURL({...p,...change},p.sku),null);
+ for(const change of [{amount:1},{currency:'eur'},{available:false},{sku:'the-house/bundle'},{url:'https://evil.example/buy/the-house/ebook'},{url:p.url+'?price=1'}])assert.equal(purchaseURL({...p,...change},p.sku),null);
 });

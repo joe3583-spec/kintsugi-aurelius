@@ -1,6 +1,7 @@
+const approvedAmounts={'when-i-was-light/ebook':499,'when-i-was-light/audiobook':999,'when-i-was-light/bundle':1299,'the-house/ebook':499,'the-house/audiobook':1299,'the-house/bundle':1499};
 const origin='https://ka-digital-store.joe3583.workers.dev';
 export function purchaseURL(product,sku){
- if(product?.sku!==sku||product.available!==true)return null;
+ if(product?.sku!==sku||product.available!==true||product.currency!=='usd'||product.amount!==approvedAmounts[sku])return null;
  try{const url=new URL(product.url);return url.origin===origin&&url.pathname==='/buy/'+sku&&!url.search&&!url.hash?url.href:null;}catch{return null;}
 }
 if(typeof document!=='undefined'){

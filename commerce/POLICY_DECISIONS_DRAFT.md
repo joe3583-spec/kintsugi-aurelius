@@ -1,12 +1,17 @@
-# Policy decisions awaiting owner approval — December 4, 2026
+# Customer policy decisions — December 4, 2026
 
-This is an internal draft, not published customer policy. The support page currently states verified delivery/access facts and provides support contact, without promising refunds or deadlines.
+## Owner-approved decisions
 
-Decisions needed before direct digital/merchandise sales open:
+- All sales final. No returns or refunds for merchandise, books or digital purchases, except where applicable law requires otherwise. Do not promise blanket rejection of defective-item remedies or statutory consumer rights.
+- Customers may delete uploaded source photos immediately after their statue is created, without a waiting period. Deletion of photos is separate from deletion of generated artwork and legally required order records.
+- Publish the returns/refunds policy on customer support and beside product/purchase information. Do not retroactively use new terms to deny rights under an earlier purchase agreement. Lulu purchases remain subject to applicable provider terms.
 
-- Digital refunds: eligibility for duplicate purchases, unusable/corrupt files, accidental purchases after access, and support remedy before refund. Specify any request window and preserve applicable consumer rights.
-- Merchandise: change-of-mind returns, sizing errors, cancellations before production, damaged/incorrect-item reporting period, evidence, replacement/refund responsibility, shipping costs and a return address. Do not publish supplier terms as the store’s policy without accepting those obligations.
-- Shipping: quote actual destination costs and production/transit estimates; handling of undeliverable packages, delays, customs and lost shipments.
-- Privacy/terms: confirm responsible business identity and contact details; data/processors, retention periods, deletion/access requests and any applicable jurisdiction. Statue photographs need separate consent, retention, deletion and paid-delivery terms before uploads open.
+## Implementation requirements before opening sales or uploads
 
-No new guarantees, deadlines, governing-law clauses or nonrefundable terms were invented or published.
+- Keep refund/dispute webhook revocation and payment security intact; a store policy does not disable processor dispute handling or legally required remedies.
+- Ensure the final direct checkout flow presents the policy before payment. Digital and merchandise sales remain closed under their existing launch gates.
+- Statue uploads remain closed. Implement and test authenticated customer deletion of each owned source photo, removal from account/storage, access revocation for existing links and handling of any queued/in-flight processing before opening uploads. Do not label immediate deletion operational before these checks pass.
+- Identify any provider-side retention or backup limitations accurately; do not promise instant erasure from every provider/backup without verification.
+- Other unfinished privacy, processing, delivery and cancellation details still require completion. No return deadlines, replacement promises, governing-law clause or cancellation fee is invented here.
+
+Official sources checked: https://oag.maryland.gov/our-office/pages/consumer-protection-division.aspx and https://regs.maryland.gov/us/md/exec/comar/02.01.05.04

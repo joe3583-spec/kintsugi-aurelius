@@ -11,7 +11,7 @@ export const CUSTOM_BACKGROUNDS=['Black','Navy','Burgundy','Forest Green','Ivory
 export function productOptions(sku){
  const match=/^(kintsugi|crest|statue)-(tshirt|hoodie|sweatshirt)$/.exec(sku||'');
  if(!match)throw Error('INVALID_PRODUCT');
- return {sku,collection:collections.find(c=>c.toLowerCase()===match[1]),garment:match[2],products:reference.products.filter(p=>p.garment===match[2]),salesEnabled:false};
+ return {sku,collection:collections.find(c=>c.toLowerCase()===match[1]),garment:match[2],products:reference.products.filter(p=>p.garment===match[2]),salesEnabled:false,ownerSalesApproved:reference.ownerSalesApproved===true};
 }
 export function colorsFor(p){return [...new Set(p.variants.flatMap(v=>v.color==='Custom print background'?CUSTOM_BACKGROUNDS:[v.color]))];}
 export function variantsFor(p,color){return p.variants.filter(v=>v.color===color||(v.color==='Custom print background'&&CUSTOM_BACKGROUNDS.includes(color)));}
@@ -21,8 +21,8 @@ export function resolveSelection(input){
  const v=variantsFor(p,input.color).find(v=>v.size===input.size);
  if(!v)throw Error('UNSUPPORTED_COLOR_SIZE');
  if(!Number.isInteger(input.quantity)||input.quantity<Math.max(1,v.minimumQuantity)||input.quantity>99)throw Error('INVALID_QUANTITY');
- const blockers=['SUPPLIER_API_VERIFICATION_PENDING','PRODUCTION_ARTWORK_AND_PLACEMENT_PENDING','DESIGN_SPECIFICATION_PENDING','DESTINATION_SHIPPING_QUOTE_PENDING','PROCESSING_FEES_AND_MARGIN_PENDING','LIVE_SALES_NOT_APPROVED'];
- return {selection:{sku:input.sku,finish:p.finish,color:input.color,size:v.size,quantity:input.quantity},supplier:'PrintKK',productCode:p.productCode,productId:p.productId,variantId:v.variantId,designSpecificationCode:v.designSpecificationCode,artworkPlacement:{collection:options.collection,background:input.color,printArea:p.printArea,printAreaCode:null,imageId:null,approved:false},fabric:p.fabric,fabricWeightGsm:p.fabricWeightGsm,production90Days:p.production90Days,productionGuaranteeDays:p.productionGuaranteeDays,shippingNote:p.shippingNote,unitPriceCents:v.proposedRetailCents,subtotalCents:v.proposedRetailCents*input.quantity,productionCostCents:v.productionCostCents,priceStatus:'proposal',currency:'usd',purchasable:false,productionSubmitted:false,blockers};
+ const blockers=['PRODUCTION_ARTWORK_AND_PLACEMENT_PENDING','DESIGN_SPECIFICATION_PENDING','DESTINATION_SHIPPING_QUOTE_PENDING','LIVE_PAYMENT_CREDENTIAL_PENDING','SUPPLIER_ORDER_ACCESS_PENDING','TAX_CONFIGURATION_UNCONFIRMED'];
+ return {selection:{sku:input.sku,finish:p.finish,color:input.color,size:v.size,quantity:input.quantity},supplier:'PrintKK',productCode:p.productCode,productId:p.productId,variantId:v.variantId,designSpecificationCode:v.designSpecificationCode,artworkPlacement:{collection:options.collection,background:input.color,printArea:p.printArea,printAreaCode:p.productPrintAreas?.[0]?.printAreas?.[0]?.printAreaCode||null,imageId:null,approved:false},fabric:p.fabric,fabricWeightGsm:p.fabricWeightGsm,production90Days:p.production90Days,productionGuaranteeDays:p.productionGuaranteeDays,shippingNote:p.shippingNote,unitPriceCents:v.proposedRetailCents,subtotalCents:v.proposedRetailCents*input.quantity,productionCostCents:v.productionCostCents,priceStatus:'proposal',currency:'usd',purchasable:false,productionSubmitted:false,blockers};
 }
 export function quoteCart(items){
  if(!Array.isArray(items)||items.length<1||items.length>30)throw Error('INVALID_CART');

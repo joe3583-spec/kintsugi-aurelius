@@ -16,8 +16,8 @@
       "printArea": "Partial front print",
       "source": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
       "verifiedAt": "2026-12-04",
-      "verification": "official_product_page",
-      "apiVerified": false,
+      "verification": "authenticated_supplier_api_and_official_product_page",
+      "apiVerified": true,
       "regions": [
         "US"
       ],
@@ -136,6 +136,17 @@
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
+      ],
+      "productPrintAreas": [
+        {
+          "isWhole": 1,
+          "printAreas": [
+            {
+              "printAreaCode": "1812673652333338626",
+              "printAreaName": "Surface"
+            }
+          ]
+        }
       ]
     },
     {
@@ -149,8 +160,8 @@
       "printArea": "Single-sided print; front/back placement requires supplier template confirmation",
       "source": "https://www.printkk.com/product/info/cotton-casual-tshirt",
       "verifiedAt": "2026-12-04",
-      "verification": "official_product_page",
-      "apiVerified": false,
+      "verification": "authenticated_supplier_api_and_official_product_page",
+      "apiVerified": true,
       "regions": null,
       "production90Days": 6,
       "productionGuaranteeDays": 11,
@@ -375,6 +386,21 @@
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
+      ],
+      "productPrintAreas": [
+        {
+          "isWhole": 1,
+          "printAreas": [
+            {
+              "printAreaCode": "1812780755806965762",
+              "printAreaName": "Front"
+            },
+            {
+              "printAreaCode": "1812780800111398914",
+              "printAreaName": "Back"
+            }
+          ]
+        }
       ]
     },
     {
@@ -388,8 +414,8 @@
       "printArea": "All-over print",
       "source": "https://www.printkk.com/product/info/mens-t-shirt",
       "verifiedAt": "2026-12-04",
-      "verification": "official_product_page",
-      "apiVerified": false,
+      "verification": "authenticated_supplier_api_and_official_product_page",
+      "apiVerified": true,
       "regions": null,
       "production90Days": 5,
       "productionGuaranteeDays": 9,
@@ -452,6 +478,33 @@
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
+      ],
+      "productPrintAreas": [
+        {
+          "isWhole": 0,
+          "printAreas": [
+            {
+              "printAreaCode": "2049300895228702721",
+              "printAreaName": "Front"
+            },
+            {
+              "printAreaCode": "1916733275549323266",
+              "printAreaName": "Back"
+            },
+            {
+              "printAreaCode": "1812780869455826945",
+              "printAreaName": "Left sleeve"
+            },
+            {
+              "printAreaCode": "1812780914196467714",
+              "printAreaName": "Right sleeve"
+            },
+            {
+              "printAreaCode": "1812780955317424129",
+              "printAreaName": "Placket"
+            }
+          ]
+        }
       ]
     },
     {
@@ -465,8 +518,8 @@
       "printArea": "Front and back print areas",
       "source": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
       "verifiedAt": "2026-12-04",
-      "verification": "official_product_page",
-      "apiVerified": false,
+      "verification": "authenticated_supplier_api_and_official_product_page",
+      "apiVerified": true,
       "regions": [
         "US"
       ],
@@ -612,6 +665,21 @@
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
+      ],
+      "productPrintAreas": [
+        {
+          "isWhole": 1,
+          "printAreas": [
+            {
+              "printAreaCode": "1812673652333338627",
+              "printAreaName": "A"
+            },
+            {
+              "printAreaCode": "1812780548839034882",
+              "printAreaName": "B"
+            }
+          ]
+        }
       ]
     },
     {
@@ -625,8 +693,8 @@
       "printArea": "Partial front and back print areas",
       "source": "https://www.printkk.com/product/info/mens-pullover-hoodie",
       "verifiedAt": "2026-12-04",
-      "verification": "official_product_page",
-      "apiVerified": false,
+      "verification": "authenticated_supplier_api_and_official_product_page",
+      "apiVerified": true,
       "regions": null,
       "production90Days": 3,
       "productionGuaranteeDays": 7,
@@ -815,120 +883,20 @@
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
-      ]
-    },
-    {
-      "productCode": "6883H8",
-      "productId": "1851902297722368002",
-      "name": "Unisex Crewneck Sweatshirt (Made in USA) Customized Services",
-      "garment": "sweatshirt",
-      "finish": "dtf",
-      "fabric": "50% cotton, 50% polyester fleece",
-      "fabricWeightGsm": null,
-      "printArea": "Front print area",
-      "source": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
-      "verifiedAt": "2026-12-04",
-      "verification": "official_product_page",
-      "apiVerified": false,
-      "regions": [
-        "US"
       ],
-      "production90Days": 3,
-      "productionGuaranteeDays": 6,
-      "shippingQuote": null,
-      "shippingNote": "US-only; supplier advertises free shipping, destination eligibility still requires confirmation.",
-      "placementVerified": false,
-      "artworkApprovedForProduction": false,
-      "variants": [
+      "productPrintAreas": [
         {
-          "variantId": "1851902297751728130",
-          "color": "White",
-          "size": "S",
-          "productionCostCents": 1779,
-          "proposedRetailCents": 3299,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
-        },
-        {
-          "variantId": "1851902297755922433",
-          "color": "White",
-          "size": "M",
-          "productionCostCents": 1779,
-          "proposedRetailCents": 3299,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
-        },
-        {
-          "variantId": "1851902297755922434",
-          "color": "White",
-          "size": "L",
-          "productionCostCents": 1779,
-          "proposedRetailCents": 3299,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
-        },
-        {
-          "variantId": "1851902297755922435",
-          "color": "White",
-          "size": "XL",
-          "productionCostCents": 1874,
-          "proposedRetailCents": 3299,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
-        },
-        {
-          "variantId": "1851902297755922436",
-          "color": "White",
-          "size": "2XL",
-          "productionCostCents": 2105,
-          "proposedRetailCents": 3699,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
-        },
-        {
-          "variantId": "1851902297760116738",
-          "color": "Black",
-          "size": "S",
-          "productionCostCents": 1779,
-          "proposedRetailCents": 3299,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
-        },
-        {
-          "variantId": "1851902297760116739",
-          "color": "Black",
-          "size": "M",
-          "productionCostCents": 1779,
-          "proposedRetailCents": 3299,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
-        },
-        {
-          "variantId": "1851902297760116740",
-          "color": "Black",
-          "size": "L",
-          "productionCostCents": 1779,
-          "proposedRetailCents": 3299,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
-        },
-        {
-          "variantId": "1851902297760116741",
-          "color": "Black",
-          "size": "XL",
-          "productionCostCents": 1874,
-          "proposedRetailCents": 3299,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
-        },
-        {
-          "variantId": "1851902297760116742",
-          "color": "Black",
-          "size": "2XL",
-          "productionCostCents": 2105,
-          "proposedRetailCents": 3699,
-          "minimumQuantity": 1,
-          "designSpecificationCode": null
+          "isWhole": 0,
+          "printAreas": [
+            {
+              "printAreaCode": "2049300895228702721",
+              "printAreaName": "Front"
+            },
+            {
+              "printAreaCode": "1916733275549323266",
+              "printAreaName": "Back"
+            }
+          ]
         }
       ]
     },
@@ -943,8 +911,8 @@
       "printArea": "All-over print",
       "source": "https://www.printkk.com/product/info/adult-oversized-thick-pullover-sweater",
       "verifiedAt": "2026-12-04",
-      "verification": "official_product_page",
-      "apiVerified": false,
+      "verification": "authenticated_supplier_api_and_official_product_page",
+      "apiVerified": true,
       "regions": null,
       "production90Days": 2,
       "productionGuaranteeDays": 7,
@@ -1034,6 +1002,58 @@
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
+      ],
+      "productPrintAreas": [
+        {
+          "isWhole": 0,
+          "printAreas": [
+            {
+              "printAreaCode": "1812780755806965762",
+              "printAreaName": "Front"
+            },
+            {
+              "printAreaCode": "1828004385480024065",
+              "printAreaName": "Front hemline"
+            },
+            {
+              "printAreaCode": "1812780955317424129",
+              "printAreaName": "Placket"
+            },
+            {
+              "printAreaCode": "1812780914196467714",
+              "printAreaName": "Right sleeve"
+            },
+            {
+              "printAreaCode": "1903373140166610946",
+              "printAreaName": "Right cuff"
+            },
+            {
+              "printAreaCode": "1812780869455826945",
+              "printAreaName": "Left sleeve"
+            },
+            {
+              "printAreaCode": "1903373085636464641",
+              "printAreaName": "Left cuff"
+            },
+            {
+              "printAreaCode": "1916733275549323266",
+              "printAreaName": "Back"
+            },
+            {
+              "printAreaCode": "1828004419873316866",
+              "printAreaName": "Back hemline"
+            }
+          ]
+        },
+        {
+          "isWhole": 1,
+          "printAreas": [
+            {
+              "printAreaCode": "1812673652333338626",
+              "printAreaName": "Surface"
+            }
+          ]
+        }
       ]
     }
   ],
@@ -1043,6 +1063,16 @@
       "finish": "embroidery",
       "reason": "Supplier permits single-color text and numbers only; no patterns or graphics. All three approved collections require graphic artwork.",
       "source": "https://www.printkk.com/product/info/gildan-embroidered-mens-cotton-tee"
+    },
+    {
+      "productCode": "6883H8",
+      "finish": "dtf",
+      "garment": "sweatshirt",
+      "reason": "PrintKK authenticated API rejected product: out of stock. Confirmed December 4, 2026.",
+      "source": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa"
     }
-  ]
+  ],
+  "ownerSalesApproved": true,
+  "approvalDate": "2026-12-04",
+  "samplesAuthorized": false
 }

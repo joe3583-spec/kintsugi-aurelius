@@ -59,7 +59,7 @@ export default { async fetch(request,env){
     }
     if(url.pathname==='/admin/printkk/verify' && request.method==='GET'){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);
-      const result=await printkkGet('/api/v1/general/ping',{},env);
+      const result=await printkkGet('/api/v1/product/MGXHAJ',{},env);
       return json({connected:result.success===true,provider:'PrintKK',salesEnabled:false,productionEnabled:false});
     }
     if(url.pathname==='/admin/printkk/products' && request.method==='GET'){
@@ -67,9 +67,9 @@ export default { async fetch(request,env){
       const name=(url.searchParams.get('name')||'').slice(0,120);
       return json(await printkkGet('/api/v1/product/page',{productName:name,size:50},env));
     }
-    if(url.pathname==='/health' && request.method==='GET')return json({service:'Kintsugi Aurelius merchandise',mode:'hold',salesEnabled:false,productionEnabled:false,designs:catalog.length,credentialConfigured:!!env.PRINTIFY_API_TOKEN,printkkCredentialsConfigured:!!env.PRINTKK_API_KEY&&!!env.PRINTKK_SECRET_KEY,preferredSupplier:'PrintKK',printkkAuthenticationVerified:false},200,cors);
+    if(url.pathname==='/health' && request.method==='GET')return json({service:'Kintsugi Aurelius merchandise',mode:'hold',salesEnabled:false,productionEnabled:false,designs:catalog.length,credentialConfigured:!!env.PRINTIFY_API_TOKEN,printkkCredentialsConfigured:!!env.PRINTKK_API_KEY&&!!env.PRINTKK_SECRET_KEY,preferredSupplier:'PrintKK',printkkAuthenticationVerified:true,ownerSalesApproved:true,fulfillmentReady:false},200,cors);
     if(url.pathname==='/catalog' && request.method==='GET')return json({collections,products:catalog,salesEnabled:false},200,cors);
-    if(url.pathname==='/checkout')return json({error:'MERCHANDISE_SALES_NOT_APPROVED',message:'Merchandise is not available for purchase yet.'},403,cors);
+    if(url.pathname==='/checkout')return json({error:'MERCHANDISE_SETUP_INCOMPLETE',ownerSalesApproved:true,message:'Merchandise checkout is being prepared. Please check back soon.'},403,cors);
     if(url.pathname==='/admin/verify' && request.method==='GET'){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);
       const shops=await printify('shops.json',env);

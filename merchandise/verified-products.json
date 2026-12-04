@@ -1,0 +1,1048 @@
+{
+  "supplier": "PrintKK",
+  "verifiedAt": "2026-12-04",
+  "salesEnabled": false,
+  "productionEnabled": false,
+  "currency": "USD",
+  "products": [
+    {
+      "productCode": "CJVMJK",
+      "productId": "1892120731033186305",
+      "name": "Unisex Cotton T-Shirt | Gildan 5000 (Made in USA)",
+      "garment": "tshirt",
+      "finish": "dtf",
+      "fabric": "100% cotton",
+      "fabricWeightGsm": null,
+      "printArea": "Partial front print",
+      "source": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
+      "verifiedAt": "2026-12-04",
+      "verification": "official_product_page",
+      "apiVerified": false,
+      "regions": [
+        "US"
+      ],
+      "production90Days": 1,
+      "productionGuaranteeDays": 3,
+      "shippingQuote": null,
+      "shippingNote": "US-only; supplier advertises free shipping, destination eligibility still requires confirmation.",
+      "placementVerified": false,
+      "artworkApprovedForProduction": false,
+      "variants": [
+        {
+          "variantId": "1892120731133849602",
+          "color": "Black",
+          "size": "S",
+          "productionCostCents": 990,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731163209730",
+          "color": "Black",
+          "size": "M",
+          "productionCostCents": 990,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404033",
+          "color": "Black",
+          "size": "L",
+          "productionCostCents": 990,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404034",
+          "color": "Black",
+          "size": "XL",
+          "productionCostCents": 990,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404035",
+          "color": "Black",
+          "size": "XXL",
+          "productionCostCents": 1090,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404036",
+          "color": "Black",
+          "size": "3XL",
+          "productionCostCents": 1188,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404037",
+          "color": "White",
+          "size": "S",
+          "productionCostCents": 990,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404038",
+          "color": "White",
+          "size": "M",
+          "productionCostCents": 990,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404039",
+          "color": "White",
+          "size": "L",
+          "productionCostCents": 990,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404040",
+          "color": "White",
+          "size": "XL",
+          "productionCostCents": 990,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404041",
+          "color": "White",
+          "size": "XXL",
+          "productionCostCents": 1090,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1892120731167404042",
+          "color": "White",
+          "size": "3XL",
+          "productionCostCents": 1188,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        }
+      ]
+    },
+    {
+      "productCode": "WJMK4",
+      "productId": "1721434851147363155",
+      "name": "Men's Combed Cotton Short-Sleeved T-Shirt",
+      "garment": "tshirt",
+      "finish": "dtg",
+      "fabric": "100% cotton",
+      "fabricWeightGsm": null,
+      "printArea": "Single-sided print; front/back placement requires supplier template confirmation",
+      "source": "https://www.printkk.com/product/info/cotton-casual-tshirt",
+      "verifiedAt": "2026-12-04",
+      "verification": "official_product_page",
+      "apiVerified": false,
+      "regions": null,
+      "production90Days": 6,
+      "productionGuaranteeDays": 11,
+      "shippingQuote": null,
+      "shippingNote": "Destination-specific shipping quote pending. Charged separately.",
+      "placementVerified": false,
+      "artworkApprovedForProduction": false,
+      "variants": [
+        {
+          "variantId": "1721434851412033283",
+          "color": "Black",
+          "size": "S",
+          "productionCostCents": 839,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850597190151",
+          "color": "Black",
+          "size": "M",
+          "productionCostCents": 839,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850675718641",
+          "color": "Black",
+          "size": "L",
+          "productionCostCents": 839,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851462046979",
+          "color": "Black",
+          "size": "XL",
+          "productionCostCents": 1081,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851370880139",
+          "color": "Black",
+          "size": "XXL",
+          "productionCostCents": 1081,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851022352196",
+          "color": "Black",
+          "size": "3XL",
+          "productionCostCents": 1081,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850687530578",
+          "color": "Dark Heather",
+          "size": "S",
+          "productionCostCents": 839,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851071478918",
+          "color": "Dark Heather",
+          "size": "M",
+          "productionCostCents": 839,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851360082995",
+          "color": "Dark Heather",
+          "size": "L",
+          "productionCostCents": 839,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851380943202",
+          "color": "Dark Heather",
+          "size": "XL",
+          "productionCostCents": 1081,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851201875108",
+          "color": "Dark Heather",
+          "size": "XXL",
+          "productionCostCents": 1081,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851300174367",
+          "color": "Dark Heather",
+          "size": "3XL",
+          "productionCostCents": 1081,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850609858057",
+          "color": "White",
+          "size": "S",
+          "productionCostCents": 598,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851026985757",
+          "color": "White",
+          "size": "M",
+          "productionCostCents": 598,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850784859302",
+          "color": "White",
+          "size": "L",
+          "productionCostCents": 598,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851183349859",
+          "color": "White",
+          "size": "XL",
+          "productionCostCents": 777,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850547041975",
+          "color": "White",
+          "size": "XXL",
+          "productionCostCents": 777,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850886586674",
+          "color": "White",
+          "size": "3XL",
+          "productionCostCents": 777,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851039697353",
+          "color": "Grey",
+          "size": "S",
+          "productionCostCents": 839,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850660531006",
+          "color": "Grey",
+          "size": "M",
+          "productionCostCents": 839,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850983324217",
+          "color": "Grey",
+          "size": "L",
+          "productionCostCents": 839,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850891602396",
+          "color": "Grey",
+          "size": "XL",
+          "productionCostCents": 1081,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851462868952",
+          "color": "Grey",
+          "size": "XXL",
+          "productionCostCents": 1081,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850514839744",
+          "color": "Grey",
+          "size": "3XL",
+          "productionCostCents": 1081,
+          "proposedRetailCents": 1999,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        }
+      ]
+    },
+    {
+      "productCode": "N9Y1T",
+      "productId": "1721434851400350975",
+      "name": "Men's Short-Sleeve T-Shirt Customized Services",
+      "garment": "tshirt",
+      "finish": "sublimation",
+      "fabric": "95% polyester, 5% spandex",
+      "fabricWeightGsm": null,
+      "printArea": "All-over print",
+      "source": "https://www.printkk.com/product/info/mens-t-shirt",
+      "verifiedAt": "2026-12-04",
+      "verification": "official_product_page",
+      "apiVerified": false,
+      "regions": null,
+      "production90Days": 5,
+      "productionGuaranteeDays": 9,
+      "shippingQuote": null,
+      "shippingNote": "Destination-specific shipping quote pending. Charged separately.",
+      "placementVerified": false,
+      "artworkApprovedForProduction": false,
+      "variants": [
+        {
+          "variantId": "1721434850590445564",
+          "color": "Custom print background",
+          "size": "S",
+          "productionCostCents": 470,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850906856366",
+          "color": "Custom print background",
+          "size": "M",
+          "productionCostCents": 470,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851310183188",
+          "color": "Custom print background",
+          "size": "L",
+          "productionCostCents": 470,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434850497863009",
+          "color": "Custom print background",
+          "size": "XL",
+          "productionCostCents": 470,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851309280577",
+          "color": "Custom print background",
+          "size": "XXL",
+          "productionCostCents": 470,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1721434851300321420",
+          "color": "Custom print background",
+          "size": "3XL",
+          "productionCostCents": 470,
+          "proposedRetailCents": 1799,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        }
+      ]
+    },
+    {
+      "productCode": "NHQCGP",
+      "productId": "1873638372763684866",
+      "name": "Unisex Fleece Hoodie with Drawstring Customized Services",
+      "garment": "hoodie",
+      "finish": "dtf",
+      "fabric": "50% cotton, 50% polyester",
+      "fabricWeightGsm": 270,
+      "printArea": "Front and back print areas",
+      "source": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
+      "verifiedAt": "2026-12-04",
+      "verification": "official_product_page",
+      "apiVerified": false,
+      "regions": [
+        "US"
+      ],
+      "production90Days": 1,
+      "productionGuaranteeDays": 3,
+      "shippingQuote": null,
+      "shippingNote": "US-only; supplier advertises free shipping, destination eligibility still requires confirmation.",
+      "placementVerified": false,
+      "artworkApprovedForProduction": false,
+      "variants": [
+        {
+          "variantId": "1873638372793044994",
+          "color": "Black",
+          "size": "S",
+          "productionCostCents": 1990,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239298",
+          "color": "Black",
+          "size": "M",
+          "productionCostCents": 1990,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239299",
+          "color": "Black",
+          "size": "L",
+          "productionCostCents": 1990,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239300",
+          "color": "Black",
+          "size": "XL",
+          "productionCostCents": 1990,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239301",
+          "color": "Black",
+          "size": "XXL",
+          "productionCostCents": 1990,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239302",
+          "color": "White",
+          "size": "S",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239303",
+          "color": "White",
+          "size": "M",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239304",
+          "color": "White",
+          "size": "L",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239305",
+          "color": "White",
+          "size": "XL",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239306",
+          "color": "White",
+          "size": "XXL",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239307",
+          "color": "Heather Grey",
+          "size": "S",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239308",
+          "color": "Heather Grey",
+          "size": "M",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239309",
+          "color": "Heather Grey",
+          "size": "L",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372797239310",
+          "color": "Heather Grey",
+          "size": "XL",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1873638372801433601",
+          "color": "Heather Grey",
+          "size": "XXL",
+          "productionCostCents": 2090,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        }
+      ]
+    },
+    {
+      "productCode": "40N8V1",
+      "productId": "2038916789251928066",
+      "name": "Men's Pullover Hoodie (Double-Sided Design)",
+      "garment": "hoodie",
+      "finish": "sublimation",
+      "fabric": "100% polyester",
+      "fabricWeightGsm": null,
+      "printArea": "Partial front and back print areas",
+      "source": "https://www.printkk.com/product/info/mens-pullover-hoodie",
+      "verifiedAt": "2026-12-04",
+      "verification": "official_product_page",
+      "apiVerified": false,
+      "regions": null,
+      "production90Days": 3,
+      "productionGuaranteeDays": 7,
+      "shippingQuote": null,
+      "shippingNote": "Destination-specific shipping quote pending. Charged separately.",
+      "placementVerified": false,
+      "artworkApprovedForProduction": false,
+      "variants": [
+        {
+          "variantId": "2039573836591067137",
+          "color": "Black",
+          "size": "S",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261442",
+          "color": "Black",
+          "size": "M",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261443",
+          "color": "Black",
+          "size": "L",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261444",
+          "color": "Black",
+          "size": "XL",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261445",
+          "color": "Black",
+          "size": "XXL",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261446",
+          "color": "White",
+          "size": "S",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261447",
+          "color": "White",
+          "size": "M",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261448",
+          "color": "White",
+          "size": "L",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261449",
+          "color": "White",
+          "size": "XL",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261450",
+          "color": "White",
+          "size": "XXL",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836595261451",
+          "color": "Navy Blue",
+          "size": "S",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836599455746",
+          "color": "Navy Blue",
+          "size": "M",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836599455747",
+          "color": "Navy Blue",
+          "size": "L",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836599455748",
+          "color": "Navy Blue",
+          "size": "XL",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836599455749",
+          "color": "Navy Blue",
+          "size": "XXL",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836599455750",
+          "color": "Gray",
+          "size": "S",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836599455751",
+          "color": "Gray",
+          "size": "M",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836599455752",
+          "color": "Gray",
+          "size": "L",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836599455753",
+          "color": "Gray",
+          "size": "XL",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "2039573836599455754",
+          "color": "Gray",
+          "size": "XXL",
+          "productionCostCents": 1027,
+          "proposedRetailCents": 3499,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        }
+      ]
+    },
+    {
+      "productCode": "6883H8",
+      "productId": "1851902297722368002",
+      "name": "Unisex Crewneck Sweatshirt (Made in USA) Customized Services",
+      "garment": "sweatshirt",
+      "finish": "dtf",
+      "fabric": "50% cotton, 50% polyester fleece",
+      "fabricWeightGsm": null,
+      "printArea": "Front print area",
+      "source": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
+      "verifiedAt": "2026-12-04",
+      "verification": "official_product_page",
+      "apiVerified": false,
+      "regions": [
+        "US"
+      ],
+      "production90Days": 3,
+      "productionGuaranteeDays": 6,
+      "shippingQuote": null,
+      "shippingNote": "US-only; supplier advertises free shipping, destination eligibility still requires confirmation.",
+      "placementVerified": false,
+      "artworkApprovedForProduction": false,
+      "variants": [
+        {
+          "variantId": "1851902297751728130",
+          "color": "White",
+          "size": "S",
+          "productionCostCents": 1779,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1851902297755922433",
+          "color": "White",
+          "size": "M",
+          "productionCostCents": 1779,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1851902297755922434",
+          "color": "White",
+          "size": "L",
+          "productionCostCents": 1779,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1851902297755922435",
+          "color": "White",
+          "size": "XL",
+          "productionCostCents": 1874,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1851902297755922436",
+          "color": "White",
+          "size": "2XL",
+          "productionCostCents": 2105,
+          "proposedRetailCents": 3699,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1851902297760116738",
+          "color": "Black",
+          "size": "S",
+          "productionCostCents": 1779,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1851902297760116739",
+          "color": "Black",
+          "size": "M",
+          "productionCostCents": 1779,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1851902297760116740",
+          "color": "Black",
+          "size": "L",
+          "productionCostCents": 1779,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1851902297760116741",
+          "color": "Black",
+          "size": "XL",
+          "productionCostCents": 1874,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1851902297760116742",
+          "color": "Black",
+          "size": "2XL",
+          "productionCostCents": 2105,
+          "proposedRetailCents": 3699,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        }
+      ]
+    },
+    {
+      "productCode": "P33G7K",
+      "productId": "1998327109596979201",
+      "name": "Adult Oversized Thick Pullover Sweater",
+      "garment": "sweatshirt",
+      "finish": "sublimation",
+      "fabric": "Polyester; percentage not specified",
+      "fabricWeightGsm": null,
+      "printArea": "All-over print",
+      "source": "https://www.printkk.com/product/info/adult-oversized-thick-pullover-sweater",
+      "verifiedAt": "2026-12-04",
+      "verification": "official_product_page",
+      "apiVerified": false,
+      "regions": null,
+      "production90Days": 2,
+      "productionGuaranteeDays": 7,
+      "shippingQuote": null,
+      "shippingNote": "Destination-specific shipping quote pending. Charged separately.",
+      "placementVerified": false,
+      "artworkApprovedForProduction": false,
+      "variants": [
+        {
+          "variantId": "1998327109865414658",
+          "color": "Custom print background",
+          "size": "S",
+          "productionCostCents": 796,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1998327109903163393",
+          "color": "Custom print background",
+          "size": "M",
+          "productionCostCents": 796,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1998327109903163394",
+          "color": "Custom print background",
+          "size": "L",
+          "productionCostCents": 796,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1998327109903163395",
+          "color": "Custom print background",
+          "size": "XL",
+          "productionCostCents": 796,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1998327109903163396",
+          "color": "Custom print background",
+          "size": "2XL",
+          "productionCostCents": 796,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1998327109903163397",
+          "color": "Custom print background",
+          "size": "3XL",
+          "productionCostCents": 796,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1998327109903163398",
+          "color": "Custom print background",
+          "size": "4XL",
+          "productionCostCents": 796,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1998327109907357697",
+          "color": "Custom print background",
+          "size": "5XL",
+          "productionCostCents": 796,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        },
+        {
+          "variantId": "1998327109907357698",
+          "color": "Custom print background",
+          "size": "6XL",
+          "productionCostCents": 796,
+          "proposedRetailCents": 3299,
+          "minimumQuantity": 1,
+          "designSpecificationCode": null
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "productCode": "S0T253",
+      "finish": "embroidery",
+      "reason": "Supplier permits single-color text and numbers only; no patterns or graphics. All three approved collections require graphic artwork.",
+      "source": "https://www.printkk.com/product/info/gildan-embroidered-mens-cotton-tee"
+    }
+  ]
+}

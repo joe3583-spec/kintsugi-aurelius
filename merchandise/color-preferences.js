@@ -7,7 +7,7 @@ for(const select of document.querySelectorAll('[data-artwork-background]')){
  const overlay=sku==='crest-sweatshirt'?new Image():null;if(overlay)overlay.src='merchandise/artwork-previews/crest-layer.webp';
  const image=new Image();image.alt=`${card.querySelector('h3').textContent} in Black & Gold`;image.loading='lazy';image.decoding='async';image.width=1254;image.height=1254;image.src=overlay?'merchandise/product-colors/crest-sweatshirt-base.webp':source;visual.replaceChildren(image);
  const canvas=document.createElement('canvas');canvas.className='product-color-preview';canvas.hidden=true;canvas.setAttribute('role','img');visual.append(canvas);
- select.replaceChildren(...Object.entries(COLORS).map(([id,color])=>new Option(color.name,id)));select.disabled=false;
+ select.replaceChildren(...Object.entries(COLORS).filter(([id])=>['black','navy','burgundy','forest','ivory'].includes(id)).map(([id,color])=>new Option(color.name,id)));select.disabled=false;
  const note=card.querySelector('[data-color-note]');note.setAttribute('aria-live','polite');
  const label=document.createElement('p');label.className='artwork-caption';label.textContent='Product color preview';visual.after(label);
  let requested=0;

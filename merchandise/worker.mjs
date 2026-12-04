@@ -2,21 +2,9 @@ import {printkkGet} from './printkk.mjs';
 import {createSandboxCheckout} from './sandbox.mjs';
 import {sandboxPage} from './sandbox-page.mjs';
 // Merchandise integration is deliberately held. No production-order API exists here.
-const collections = ['Kintsugi', 'Crest', 'Statue'];
-const types = ['Bookmark', 'Hardcover journal', 'Spiral notebook', 'Desk mat', 'Black T-shirt', 'Black mug'];
-export const catalog = collections.flatMap(collection => types.map((type, i) => ({
-  sku: `${collection.toLowerCase()}-${['bookmark','journal','notebook','desk-mat','tshirt','mug'][i]}`,
-  collection, type, supplier: 'Printify', status: 'draft', purchasable: false,
-  printifyProductId: null, approvedArtwork: null,
-  note: i === 0 ? 'Gold tassel availability requires supplier verification.' : 'Production artwork and variant mapping pending.'
-})));
-const supplierMapping = {"verifiedAt":"2026-12-02","supplier":"Printify","salesEnabled":false,"productionEnabled":false,"products":[{"type":"journal","blueprintId":485,"providerId":28,"provider":"District Photo","title":"Hardcover Journal Matte (Lined)","variants":[{"id":65223,"title":"Journal","options":{"size":"Journal"},"placeholders":[{"position":"front","decoration_method":"digital-printing","width":4065,"height":2850}],"decoration_methods":["digital-printing"]}]},{"type":"notebook","blueprintId":74,"providerId":1,"provider":"SPOKE Custom Products","title":"Spiral Notebook - Ruled Line","variants":[{"id":34240,"title":"One Size","options":{"size":"One Size"},"placeholders":[{"position":"front","decoration_method":"digital-printing","width":1810,"height":2534}],"decoration_methods":["digital-printing"]}]},{"type":"desk-mat","blueprintId":488,"providerId":1,"provider":"SPOKE Custom Products","title":"Desk Mat","variants":[{"id":65240,"title":"12\" × 18\"","options":{"size":"12\" × 18\""},"placeholders":[{"position":"front","decoration_method":"dye-sublimation","width":5610,"height":3839}],"decoration_methods":["dye-sublimation"]},{"id":65241,"title":"12\" × 22\"","options":{"size":"12\" × 22\""},"placeholders":[{"position":"front","decoration_method":"dye-sublimation","width":6791,"height":3839}],"decoration_methods":["dye-sublimation"]},{"id":72580,"title":"16\" × 32\"","options":{"size":"16\" × 32\""},"placeholders":[{"position":"front","decoration_method":"dye-sublimation","width":9921,"height":5197}],"decoration_methods":["dye-sublimation"]}]},{"type":"tshirt","blueprintId":12,"providerId":29,"provider":"Monster Digital","title":"Unisex Jersey Short Sleeve Tee","variants":[{"id":18100,"title":"Black / S","options":{"color":"Black","size":"S"},"placeholders":[{"position":"front","decoration_method":"dtg","width":3319,"height":3761},{"position":"back","decoration_method":"dtg","width":3319,"height":3761},{"position":"neck","decoration_method":"dtf","width":750,"height":750}],"decoration_methods":["dtg"]},{"id":18101,"title":"Black / M","options":{"color":"Black","size":"M"},"placeholders":[{"position":"front","decoration_method":"dtg","width":3909,"height":4431},{"position":"back","decoration_method":"dtg","width":3909,"height":4431},{"position":"neck","decoration_method":"dtf","width":750,"height":750}],"decoration_methods":["dtg"]},{"id":18102,"title":"Black / L","options":{"color":"Black","size":"L"},"placeholders":[{"position":"front","decoration_method":"dtg","width":4500,"height":5100},{"position":"back","decoration_method":"dtg","width":4500,"height":5100},{"position":"neck","decoration_method":"dtf","width":750,"height":750}],"decoration_methods":["dtg"]},{"id":18103,"title":"Black / XL","options":{"color":"Black","size":"XL"},"placeholders":[{"position":"front","decoration_method":"dtg","width":4500,"height":5100},{"position":"back","decoration_method":"dtg","width":4500,"height":5100},{"position":"neck","decoration_method":"dtf","width":750,"height":750}],"decoration_methods":["dtg"]},{"id":18104,"title":"Black / 2XL","options":{"color":"Black","size":"2XL"},"placeholders":[{"position":"front","decoration_method":"dtg","width":4500,"height":5100},{"position":"back","decoration_method":"dtg","width":4500,"height":5100},{"position":"neck","decoration_method":"dtf","width":750,"height":750}],"decoration_methods":["dtg"]},{"id":18105,"title":"Black / 3XL","options":{"color":"Black","size":"3XL"},"placeholders":[{"position":"front","decoration_method":"dtg","width":4500,"height":5100},{"position":"back","decoration_method":"dtg","width":4500,"height":5100},{"position":"neck","decoration_method":"dtf","width":750,"height":750}],"decoration_methods":["dtg"]}]},{"type":"mug","blueprintId":479,"providerId":94,"provider":"Harrier","title":"Black Mug (11oz, 15oz)","variants":[{"id":65217,"title":"11oz","options":{"size":"11oz"},"placeholders":[{"position":"front","decoration_method":"dye-sublimation","width":2327,"height":1086}],"decoration_methods":["dye-sublimation"]},{"id":104470,"title":"15oz","options":{"size":"15oz"},"placeholders":[{"position":"front","decoration_method":"dye-sublimation","width":2448,"height":1266}],"decoration_methods":["dye-sublimation"]}]}],"bookmark":{"status":"sourcing","reason":"Approved gold tassel not matched by blueprint 765"}};
-for (const item of catalog) {
- const key=item.sku.replace(item.collection.toLowerCase()+'-','');
- const match=supplierMapping.products.find(p=>p.type===key);
- if(match){item.blueprintId=match.blueprintId;item.printProviderId=match.providerId;item.variants=match.variants;item.status='artwork_pending';}
- item.designApproved=true;
-}
+import {collections, productOptions, quoteCart, fulfillmentDryRun} from './customization.mjs';
+const types=['notebook','desk-mat','mug','tshirt','sweatshirt','hoodie'];
+export const catalog=collections.flatMap(collection=>types.map(type=>({sku:collection.toLowerCase()+'-'+type,collection,type,supplier:'PrintKK',status:'verification_pending',purchasable:false,printifyProductId:null,approvedArtwork:null})));
 const headers = {'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const json = (data, status=200, extra={}) => new Response(JSON.stringify(data),{status,headers:{...headers,...extra}});
 const encoder = new TextEncoder();
@@ -52,14 +40,22 @@ export default { async fetch(request,env){
   const origin=request.headers.get('Origin');
   const cors=['https://kintsugiaurelius.com','https://www.kintsugiaurelius.com'].includes(origin)?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{};
   try {
+    if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...cors,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});
+    if(url.pathname==='/customization' && request.method==='GET'){
+      try{return json(productOptions(url.searchParams.get('sku')),200,cors);}catch{return json({error:'INVALID_PRODUCT'},400,cors);}
+    }
+    if(['/cart/quote','/fulfillment/dry-run'].includes(url.pathname)&&request.method==='POST'){
+      const text=await request.text();if(text.length>16000)return json({error:'CART_TOO_LARGE'},413,cors);
+      try{const input=JSON.parse(text);return json(url.pathname==='/cart/quote'?quoteCart(input.items):fulfillmentDryRun(input.items),200,cors);}catch{return json({error:'INVALID_OR_UNSUPPORTED_SELECTION'},400,cors);}
+    }
     if(env.SANDBOX_REVIEW_TOKEN && url.pathname==='/sandbox-review/'+env.SANDBOX_REVIEW_TOKEN){
       if(request.method==='GET')return new Response(sandboxPage(env.STRIPE_SANDBOX_PUBLISHABLE_KEY),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow','X-Frame-Options':'DENY'}});
-      if(request.method==='POST')return json(await createSandboxCheckout(env));
+      if(request.method==='POST'){const body=await request.json().catch(()=>({}));return json(await createSandboxCheckout(env,fetch,body.items||null));}
       return json({error:'Method not allowed'},405);
     }
     if(url.pathname==='/admin/sandbox/checkout' && request.method==='POST'){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);
-      return json(await createSandboxCheckout(env));
+      const body=await request.json().catch(()=>({}));return json(await createSandboxCheckout(env,fetch,body.items||null));
     }
     if(url.pathname==='/admin/printkk/verify' && request.method==='GET'){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);

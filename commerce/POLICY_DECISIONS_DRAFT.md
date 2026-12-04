@@ -10,7 +10,7 @@
 
 - Keep refund/dispute webhook revocation and payment security intact; a store policy does not disable processor dispute handling or legally required remedies.
 - Ensure the final direct checkout flow presents the policy before payment. Digital and merchandise sales remain closed under their existing launch gates.
-- Statue uploads remain closed. Implement and test authenticated customer deletion of each owned source photo, removal from account/storage, access revocation for existing links and handling of any queued/in-flight processing before opening uploads. Do not label immediate deletion operational before these checks pass.
+- Private source-photo uploads and immediate authenticated deletion are implemented in `commerce/statue-studio/`. Ownership, old-link revocation, storage removal, queued/in-flight cancellation and seven-day expiry have automated coverage. Paid live creation remains disabled until the real provider and live tax setup are verified.
 - Identify any provider-side retention or backup limitations accurately; do not promise instant erasure from every provider/backup without verification.
 - Other unfinished privacy, processing, delivery and cancellation details still require completion. No return deadlines, replacement promises, governing-law clause or cancellation fee is invented here.
 

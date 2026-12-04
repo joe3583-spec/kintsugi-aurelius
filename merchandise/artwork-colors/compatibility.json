@@ -20,7 +20,7 @@
       "printing": "Sublimation; same design on front and back covers",
       "source": "https://www.printkk.com/product/info/spiral-notebook",
       "limitations": [
-        "Both covers must use the same approved recolored file. Recommended pixels are recorded; bleed, safe-area geometry and DPI still require supplier confirmation."
+        "Both covers must use the same approved recolored file. Recommended pixels and RGB/JPG/PNG/minimum 150 DPI requirements are recorded. Bleed, safe-area geometry and exact canvas density remain unverified."
       ],
       "recommendedPixels": {
         "width": 1181,
@@ -31,6 +31,16 @@
         "bleedVerified": false,
         "safeAreasVerified": false,
         "dpiVerified": false
+      },
+      "printGuide": {
+        "acceptedFormats": [
+          "JPG",
+          "PNG"
+        ],
+        "colorProfile": "RGB",
+        "minimumDpi": 150,
+        "evidence": "Signed-in PrintKK product page, Print Guide tab",
+        "confirmedOn": "2026-12-04"
       }
     },
     {
@@ -41,7 +51,7 @@
       "printing": "Single-sided sublimation",
       "source": "https://www.printkk.com/product/info/extra-large-keyboard-pad",
       "limitations": [
-        "35.4 \u00d7 15.7 inch surface needs product-specific native print resolution; do not upscale product concept photos."
+        "35.4 × 15.7 inch surface needs product-specific native print resolution; do not upscale product concept photos."
       ]
     },
     {

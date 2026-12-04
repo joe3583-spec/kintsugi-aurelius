@@ -8,7 +8,7 @@ test('PrintKK canonical serialization preserves nested map order and Java list s
 test('PrintKK signed GET matches independent HMAC and keeps credentials out of the URL',async()=>{
  const original=globalThis.fetch;
  globalThis.fetch=async(url,init)=>{
-  const u=new URL(url);assert.equal(init.headers['api-key'],'fixture-key');
+  const u=new URL(url);assert.equal(init.headers['api-key'],'fixture-key');assert.equal(init.headers.Accept,'application/json');
   assert.equal(u.searchParams.get('productName'),'Cotton T-Shirt');
   assert.ok(!url.includes('fixture-key'));assert.ok(!url.includes('fixture-secret'));
   const signature=u.searchParams.get('signature');u.searchParams.delete('signature');

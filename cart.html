@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paperback Cart | Kintsugi Aurelius</title>
+  <link rel="stylesheet" href="/redesign.css">
+  <link rel="stylesheet" href="/customer-experience.css?v=polish-2">
+  <script type="module" src="/customer-experience.mjs?v=paperback-cart-1"></script>
+</head>
+<body>
+<a class="ka-skip" href="#main-content">Skip to content</a><header class="ka-header"><div class="ka-header-inner"><a class="ka-brand" href="https://kintsugiaurelius.com/"><img alt="" height="66" src="https://kintsugiaurelius.com/kintsugi-statue.png" width="43"/><span>Kintsugi Aurelius<small>Independent Publishing House</small></span></a><nav aria-label="Main navigation" class="ka-nav ka-desktop"><a href="https://kintsugiaurelius.com/#books">Bookstore</a><a href="https://kintsugiaurelius.com/audiobooks.html">Audiobooks</a><a href="https://kintsugiaurelius.com/merchandise.html">Merchandise</a><a href="https://kintsugiaurelius.com/#story">About Us</a><a href="https://ka-digital-store.joe3583.workers.dev/library">My Library</a></nav><details class="ka-mobile"><summary>Menu</summary><nav aria-label="Mobile navigation" class="ka-nav"><a href="https://kintsugiaurelius.com/#books">Bookstore</a><a href="https://kintsugiaurelius.com/audiobooks.html">Audiobooks</a><a href="https://kintsugiaurelius.com/merchandise.html">Merchandise</a><a href="https://kintsugiaurelius.com/#story">About Us</a><a href="https://ka-digital-store.joe3583.workers.dev/library">My Library</a></nav></details></div></header>
+<main id="main-content" class="ka-paperback-cart" data-cart-panel>
+  <h1>Paperback Cart</h1>
+  <p data-cart-status role="status"></p>
+  <p data-cart-empty hidden>Your paperback cart is empty.</p>
+  <div data-cart-lines></div>
+  <div data-cart-summary hidden>
+    <p>Subtotal <strong data-cart-subtotal></strong></p>
+    <p>Lulu calculates shipping and applicable tax at checkout.</p>
+  </div>
+  <div class="ka-cart-actions">
+    <a href="/paperbacks.html" data-continue>Continue shopping</a>
+    <a data-cart-checkout>Checkout at Lulu</a>
+  </div>
+  <template>
+    <article class="ka-cart-line">
+      <div><h2></h2><p data-unit-price></p></div>
+      <form>
+        <label>Quantity</label>
+        <input type="number" min="1" max="999" step="1" required>
+        <button type="submit">Update</button>
+        <button type="button" data-remove>Remove</button>
+      </form>
+      <strong data-line-subtotal></strong>
+    </article>
+  </template>
+</main>
+<footer class="ka-footer"><div class="ka-footer-inner"><div><strong>Kintsugi Aurelius</strong><p>Forged Through Every Fracture.</p><p>© 2026 Kintsugi Aurelius</p></div><div><a href="https://kintsugiaurelius.com/#books">Bookstore</a><a href="https://kintsugiaurelius.com/merchandise.html">Merchandise</a><a href="https://kintsugiaurelius.com/#author">Our Author</a><a href="https://kintsugiaurelius.com/comics.html">Comics · Coming soon</a><a href="https://kintsugiaurelius.com/publish-with-us.html">Publish With Us · Coming soon</a></div><div><a href="https://kintsugiaurelius.com/customer-support.html">Customer support &amp; delivery</a><a href="https://kintsugiaurelius.com/customer-support.html#returns">Returns &amp; order issues</a><a href="https://kintsugiaurelius.com/customer-support.html#privacy">Privacy &amp; purchase information</a><a href="https://ka-digital-store.joe3583.workers.dev/library">My Library</a><a href="mailto:kintsugiaurelius@gmail.com">kintsugiaurelius@gmail.com</a></div></div></footer>
+</body>
+</html>

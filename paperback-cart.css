@@ -1,0 +1,16 @@
+.ka-cart-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ka-header .ka-cart-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;color:#e3c28b;text-decoration:none;border:1px solid #bfa26a;border-radius:4px;font:14px/1.5 Arial,sans-serif;white-space:nowrap}
+.ka-cart-link:hover,.ka-cart-link[aria-current]{background:#241d12}
+button.buy-paperback{cursor:pointer}
+[data-paperback-status]:empty,[data-cart-status]:empty{margin:0}
+.ka-paperback-cart{max-width:920px;margin:auto;padding:32px 20px;color:#f3ece2;font:16px/1.5 Arial,sans-serif}
+.ka-paperback-cart h1,.ka-paperback-cart h2{font-family:Georgia,serif;color:#e3c28b}
+.ka-cart-line{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid #665338;padding:16px 0}
+.ka-cart-line h2,.ka-cart-line p{margin:0}
+.ka-cart-line form,.ka-cart-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.ka-cart-line input{width:5rem;min-height:44px;padding:8px}
+.ka-paperback-cart button,.ka-cart-actions a{min-height:44px;padding:9px 12px;border:1px solid #bfa26a;border-radius:4px;background:#17120e;color:#f3ece2;font:inherit;cursor:pointer}
+.ka-cart-actions a{display:inline-flex;align-items:center;text-decoration:none}
+.ka-cart-actions [data-cart-checkout]{background:#dcc086;color:#17120e}
+@media(max-width:420px){.ka-cart-controls{gap:5px}.ka-header .ka-cart-link{padding-inline:7px}.ka-header-inner{gap:8px}}
+.ka-cart-actions [data-cart-checkout]:not([href]){display:none}

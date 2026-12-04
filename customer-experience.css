@@ -21,3 +21,4 @@ html{scroll-behavior:smooth;scroll-padding-top:112px}body{overflow-wrap:break-wo
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .featured-book .ka-hook{color:#312a20!important}.featured-book .formats{color:#514636!important}.ka-forthcoming h2{color:#e6b98a}.ka-header .ka-nav{position:static}.ka-header .ka-mobile[open] .ka-nav{position:absolute}
+.format-books{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}.format-book,.format-book-copy{min-width:0}.format-book h2,.format-book .eyebrow{overflow-wrap:anywhere}@media(max-width:900px){.format-books{grid-template-columns:minmax(0,1fr)}}@media(max-width:400px){.format-book{display:block}.format-cover{display:block;width:150px;height:235px;margin:0 auto 24px}.format-book .view-book{display:flex;min-height:44px;justify-content:center}}

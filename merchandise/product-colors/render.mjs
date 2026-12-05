@@ -1,4 +1,4 @@
-export const COLORS={black:{name:'Black & Gold',rgb:[9,7,6]},navy:{name:'Navy & Gold',rgb:[21,43,69]},burgundy:{name:'Burgundy & Gold',rgb:[92,25,43]},blue:{name:'Blue & Gold',rgb:[32,89,184]},camo:{name:'Army Camouflage & Gold',rgb:[91,99,49]},ivory:{name:'Ivory & Gold',rgb:[244,240,231]},yellow:{name:'Yellow & Gold',rgb:[245,201,49]},pink:{name:'Pink & Gold',rgb:[236,137,179]},red:{name:'Red & Gold',rgb:[192,42,52]}};
+export const COLORS={black:{name:'Black & Gold',rgb:[9,7,6]},navy:{name:'Navy & Gold',rgb:[21,43,69]},burgundy:{name:'Burgundy & Gold',rgb:[92,25,43]},blue:{name:'Blue & Gold',rgb:[32,89,184]},purple:{name:'Purple & Gold',rgb:[107,54,156]},ivory:{name:'Ivory & Gold',rgb:[244,240,231]},yellow:{name:'Yellow & Gold',rgb:[245,201,49]},pink:{name:'Pink & Gold',rgb:[236,137,179]},red:{name:'Red & Gold',rgb:[192,42,52]}};
 COLORS.white={name:'White',rgb:[245,245,245]};COLORS.gray={name:'Gray',rgb:[132,135,138]};COLORS.darkheather={name:'Dark Heather',rgb:[62,64,68]};
 // Coordinates are registered to the source product photo, never to the surrounding page.
 // Protect the complete crest, including its dark stone, lettering and internal shadows.
@@ -19,11 +19,6 @@ const STATUE={
  sweatshirt:[[319,90],[282,102],[261,128],[252,162],[252,248],[200,263],[174,307],[168,374],[214,393],[218,464],[429,464],[426,391],[465,374],[450,316],[385,270],[382,145],[354,105]]
 };
 export function inside(x,y,polygon){let yes=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const a=polygon[i],b=polygon[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;}
-const CAMOUFLAGE=[[48,49,32],[91,99,49],[125,112,73],[156,148,103]];
-function camouflageColor(x,y){
- const ripple=Math.sin(x*.032+y*.016)+Math.cos(y*.055-x*.014)+.55*Math.sin(x*.078+y*.046);
- return CAMOUFLAGE[ripple<-.8?0:ripple<.25?1:ripple<1.1?2:3];
-}
 export function recolorProduct({rgba,width,height,collection,type,protectedMask},colorId){
  if(!COLORS[colorId])throw Error('Unknown product color');if(rgba.length!==width*height*4)throw Error('Invalid source pixels');
  const output=new Uint8ClampedArray(rgba);if(colorId==='black')return output;
@@ -35,7 +30,7 @@ export function recolorProduct({rgba,width,height,collection,type,protectedMask}
  while(head<tail){const p=queue[head++],x=p%width;if(x>0)add(p-1);if(x<width-1)add(p+1);if(p>=width)add(p-width);if(p<width*(height-1))add(p+width);}
  protectedMask=new Uint8Array(width*height);for(let p=0;p<solid.length;p++)protectedMask[p]=solid[p]||!seen[p]?255:0;
  }
- const baseColor=COLORS[colorId].rgb;const protection=collection==='Crest'?CREST[type]:null;
+ const target=COLORS[colorId].rgb;const protection=collection==='Crest'?CREST[type]:null;
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
  const at=(y*width+x)*4,r=rgba[at],g=rgba[at+1],b=rgba[at+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b),px=x*640/width,py=y*640/height;
  // Exterior studio backdrop is warm brown. Gold is warm/saturated. Both remain untouched.
@@ -48,7 +43,6 @@ export function recolorProduct({rgba,width,height,collection,type,protectedMask}
  if(type==='desk-mat'&&(px<15||px>625||py<147||py>480))continue;
  const weight=Math.max(0,Math.min(1,(12-(hi-lo))/5));
  const shade=.73+(r*.2126+g*.7152+b*.0722)/85;
- const target=colorId==='camo'?camouflageColor(px,py):baseColor;
  for(let c=0;c<3;c++)output[at+c]=Math.round(rgba[at+c]*(1-weight)+Math.min(255,target[c]*shade)*weight);
  }
  return output;

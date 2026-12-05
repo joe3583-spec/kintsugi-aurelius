@@ -1,9 +1,9 @@
-import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection} from './customization.mjs?colors-3';
+import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection} from './customization.mjs?colors-4';
 import {addToBag,readBag} from './bag.mjs';
-import {COLORS,recolorProduct} from './product-colors/render.mjs?colors-3';
+import {COLORS,recolorProduct} from './product-colors/render.mjs?colors-4';
 const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
 const names={tshirt:'T-Shirt',hoodie:'Hoodie',sweatshirt:'Crewneck Sweatshirt'};
-const previewColors={Black:'black',White:'white',Blue:'blue','Navy Blue':'navy',Burgundy:'burgundy','Army Camouflage':'camo',Ivory:'ivory',Yellow:'yellow',Pink:'pink',Red:'red',Grey:'gray',Gray:'gray','Heather Grey':'gray','Dark Heather':'darkheather'};
+const previewColors={Black:'black',White:'white',Blue:'blue','Navy Blue':'navy',Burgundy:'burgundy',Purple:'purple',Ivory:'ivory',Yellow:'yellow',Pink:'pink',Red:'red',Grey:'gray',Gray:'gray','Heather Grey':'gray','Dark Heather':'darkheather'};
 let config,p,current,renderVersion=0,canvas,source,overlay;
 const artwork=new Image();
 function options(select,values,preferred){select.replaceChildren(...values.map(v=>new Option(v.label||v,v.value||v)));select.value=values.some(v=>(v.value||v)===preferred)?preferred:(values[0]?.value||values[0]||'');}

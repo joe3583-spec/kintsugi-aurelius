@@ -7,7 +7,7 @@ export const FINISHES={
  dtf:{name:'Classic Graphic Finish',method:'DTF',description:'A vibrant heat-applied transfer that sits on the fabric. The graphic has a smooth, slightly raised feel.'},
  embroidery:{name:'Signature Stitched Finish',method:'Embroidery',description:'Raised thread texture. The verified supplier tee supports single-color text only, so this finish is unavailable for our existing graphic collections.'}
 };
-export const CUSTOM_BACKGROUNDS=['Black','Navy','Burgundy','Forest Green','Ivory'];
+export const CUSTOM_BACKGROUNDS=['Black','Navy','Burgundy','Forest Green','Ivory','Yellow','Pink','Red'];
 export function productOptions(sku){
  const match=/^(kintsugi|crest|statue)-(tshirt|hoodie|sweatshirt)$/.exec(sku||'');
  if(!match)throw Error('INVALID_PRODUCT');

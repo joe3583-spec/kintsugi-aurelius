@@ -1,4 +1,4 @@
-export const COLORS={black:{name:'Black & Gold',rgb:[9,7,6]},navy:{name:'Navy & Gold',rgb:[21,43,69]},burgundy:{name:'Burgundy & Gold',rgb:[92,25,43]},forest:{name:'Forest Green & Gold',rgb:[24,65,47]},ivory:{name:'Ivory & Gold',rgb:[244,240,231]}};
+export const COLORS={black:{name:'Black & Gold',rgb:[9,7,6]},navy:{name:'Navy & Gold',rgb:[21,43,69]},burgundy:{name:'Burgundy & Gold',rgb:[92,25,43]},forest:{name:'Forest Green & Gold',rgb:[24,65,47]},ivory:{name:'Ivory & Gold',rgb:[244,240,231]},yellow:{name:'Yellow & Gold',rgb:[245,201,49]},pink:{name:'Pink & Gold',rgb:[236,137,179]},red:{name:'Red & Gold',rgb:[192,42,52]}};
 COLORS.white={name:'White',rgb:[245,245,245]};COLORS.gray={name:'Gray',rgb:[132,135,138]};COLORS.darkheather={name:'Dark Heather',rgb:[62,64,68]};
 // Coordinates are registered to the source product photo, never to the surrounding page.
 // Protect the complete crest, including its dark stone, lettering and internal shadows.

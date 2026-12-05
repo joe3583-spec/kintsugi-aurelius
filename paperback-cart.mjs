@@ -1,4 +1,6 @@
 const paperbacks = {
+  'red-bottoms': { title: 'Red Bottoms', cents: 1699, id: 'f24d7a04-4e04-4e5b-89cc-4ad3299d192a' },
+  'persephone': { title: 'Persephone: Church’s Divide', cents: 1699, id: '6003a255-cf7b-44b4-85d8-5a7f9cb6a237' },
   'the-house': { title: 'The House', cents: 1699, id: '8a50b205-0192-4ec4-b652-b9391e74bf9b' },
   'when-i-was-light': { title: 'When I Was Light', cents: 1499, id: '9f82ab23-3af6-40bb-b048-8e39239b4600' },
   'a-preachers-promise': { title: 'A Preacher’s Promise', cents: 1699, id: 'f4454305-f11f-4694-9b52-8d1be3428a39' },

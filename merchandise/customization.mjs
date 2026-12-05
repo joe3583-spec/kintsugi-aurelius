@@ -7,17 +7,18 @@ export const FINISHES={
  dtf:{name:'Classic Graphic Finish',method:'DTF',description:'A vibrant heat-applied transfer that sits on the fabric. The graphic has a smooth, slightly raised feel.'},
  embroidery:{name:'Signature Stitched Finish',method:'Embroidery',description:'Raised thread texture. The verified supplier tee supports single-color text only, so this finish is unavailable for our existing graphic collections.'}
 };
-export const CUSTOM_BACKGROUNDS=['Black','Blue','Burgundy','Purple','Ivory','Yellow','Pink','Red'];
+export const CUSTOM_BACKGROUNDS=['Black','White','Blue','Burgundy','Purple','Ivory','Yellow','Pink','Red'];
 export function productOptions(sku){
  const match=/^(kintsugi|crest|statue)-(tshirt|hoodie|sweatshirt)$/.exec(sku||'');
  if(!match)throw Error('INVALID_PRODUCT');
  return {sku,collection:collections.find(c=>c.toLowerCase()===match[1]),garment:match[2],products:reference.products.filter(p=>p.garment===match[2]),salesEnabled:false,ownerSalesApproved:reference.ownerSalesApproved===true};
 }
-export function colorsFor(p){return [...new Set(p.variants.flatMap(v=>v.color==='Custom print background'?CUSTOM_BACKGROUNDS:[v.color]))];}
+export function colorsFor(p){return [...new Set(p.variants.flatMap(v=>v.color==='Custom print background'?CUSTOM_BACKGROUNDS:[v.color]))].filter(c=>CUSTOM_BACKGROUNDS.includes(c));}
 export function variantsFor(p,color){return p.variants.filter(v=>v.color===color||(v.color==='Custom print background'&&CUSTOM_BACKGROUNDS.includes(color)));}
 export function resolveSelection(input){
  const options=productOptions(input.sku),p=options.products.find(p=>p.finish===input.finish);
  if(!p)throw Error('UNSUPPORTED_FINISH');
+ if(!colorsFor(p).includes(input.color))throw Error('UNSUPPORTED_COLOR_SIZE');
  const v=variantsFor(p,input.color).find(v=>v.size===input.size);
  if(!v)throw Error('UNSUPPORTED_COLOR_SIZE');
  if(!Number.isInteger(input.quantity)||input.quantity<Math.max(1,v.minimumQuantity)||input.quantity>99)throw Error('INVALID_QUANTITY');

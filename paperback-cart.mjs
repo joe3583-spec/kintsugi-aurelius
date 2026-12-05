@@ -91,8 +91,10 @@ function renderCart() {
   panel.querySelector('[data-cart-empty]').hidden = entries.length > 0;
   if (!entries.length) {
     checkout.removeAttribute('href');
+    checkout.hidden = true;
     return;
   }
+  checkout.hidden = false;
   let subtotal = 0;
   const checkoutItems = [];
   for (const [key, quantity] of entries) {

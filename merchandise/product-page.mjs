@@ -1,21 +1,60 @@
-import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection} from './customization.mjs?colors-4';
-import {addToBag,readBag} from './bag.mjs';
-import {COLORS,recolorProduct} from './product-colors/render.mjs?colors-4';
-const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
+import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection} from './customization.mjs?shopping-3';
+import {addToBag,readBag} from './bag.mjs?shopping-3';
+import references from './supplier-references.mjs';
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
 const names={tshirt:'T-Shirt',hoodie:'Hoodie',sweatshirt:'Crewneck Sweatshirt'};
-const previewColors={Black:'black',White:'white',Blue:'blue','Navy Blue':'navy',Burgundy:'burgundy',Purple:'purple',Ivory:'ivory',Yellow:'yellow',Pink:'pink',Red:'red',Grey:'gray',Gray:'gray','Heather Grey':'gray','Dark Heather':'darkheather'};
-let config,p,current,renderVersion=0,canvas,source,overlay;
-const artwork=new Image();
+const swatches={Black:'#171717',White:'#ffffff',Blue:'#245ea9',Burgundy:'#632638',Purple:'#754a9d',Ivory:'#e9dfcb',Yellow:'#f0cf43',Pink:'#e9a0b7',Red:'#bb3434'};
+let config,p,current,renderVersion=0,source;
 function options(select,values,preferred){select.replaceChildren(...values.map(v=>new Option(v.label||v,v.value||v)));select.value=values.some(v=>(v.value||v)===preferred)?preferred:(values[0]?.value||values[0]||'');}
 function updateColors(){p=config.products.find(p=>p.finish===$('finish').value);options($('color'),colorsFor(p),$('color').value||'Black');$('color-label').textContent=p.variants[0]?.color==='Custom print background'?'Printed garment background':'Garment color';updateSizes();}
 function updateSizes(){options($('size'),variantsFor(p,$('color').value).map(v=>v.size),$('size').value);update();}
-async function renderPreview(color){const version=++renderVersion;$('preview').dataset.status='rendering';const id=previewColors[color];canvas.hidden=true;source.hidden=false;
- try{if(p.finish!=='sublimation'){
- await artwork.decode();if(version!==renderVersion)return;canvas.width=900;canvas.height=900;const ctx=canvas.getContext('2d');const swatches={Black:'#171717',White:'#f5f2ed','Navy Blue':'#182945',Burgundy:'#632638',Ivory:'#e9dfcb',Grey:'#808080',Gray:'#808080','Heather Grey':'#aaa9a7','Dark Heather':'#55565a'};ctx.fillStyle=swatches[color]||(id ? 'rgb('+COLORS[id].rgb.join(',')+')' : '#171717');ctx.fillRect(0,0,900,900);const ratio=Math.min(500/artwork.naturalWidth,600/artwork.naturalHeight);const w=artwork.naturalWidth*ratio,h=artwork.naturalHeight*ratio;ctx.drawImage(artwork,(900-w)/2,(900-h)/2,w,h);canvas.setAttribute('aria-label',`${FINISHES[p.finish].method} print-area concept on ${color}`);source.hidden=true;canvas.hidden=false;$('preview').dataset.status='ready';$('preview-note').textContent=`${FINISHES[p.finish].method} print-area concept on ${color}. This is a bounded artwork illustration, not an all-over garment or supplier mockup. Final placement and scale will be shown before orders open.`;return;
- }await source.decode();if(version!==renderVersion)return;canvas.width=source.naturalWidth;canvas.height=source.naturalHeight;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0);let protectedMask;if(overlay){await overlay.decode();if(version!==renderVersion)return;const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;const lc=layer.getContext('2d');const w=canvas.width*.45,h=w*overlay.naturalHeight/overlay.naturalWidth;lc.drawImage(overlay,canvas.width*.275,canvas.height*.17,w,h);const rgba=lc.getImageData(0,0,canvas.width,canvas.height).data;protectedMask=new Uint8Array(canvas.width*canvas.height);for(let i=0;i<protectedMask.length;i++)protectedMask[i]=rgba[i*4+3];ctx.drawImage(layer,0,0);}const original=ctx.getImageData(0,0,canvas.width,canvas.height);const pixels=recolorProduct({rgba:original.data,width:canvas.width,height:canvas.height,collection:config.collection,type:config.garment,protectedMask},id);ctx.putImageData(new ImageData(pixels,canvas.width,canvas.height),0,0);canvas.setAttribute('aria-label',`${$('title').textContent} color illustration in ${color}`);source.hidden=true;canvas.hidden=false;$('preview').dataset.status='ready';$('preview-note').textContent=`${color} color illustration of our approved design. Sublimation design concept; garment shape, placement and coverage are illustrative. Final product images coming soon.`;
- }catch{$('preview').dataset.status='error';$('preview-note').textContent='Selected-color preview could not load. Original design shown; retry your selection.';}}
-function update(){try{current=resolveSelection({sku:config.sku,finish:$('finish').value,color:$('color').value,size:$('size').value,quantity:Number($('quantity').value)});$('selection-error').textContent='';$('price').textContent=money(current.subtotalCents);const small=document.createElement('small');small.textContent=`${money(current.unitPriceCents)} each · USD · proposed price`; $('price').append(small);$('finish-description').textContent=FINISHES[p.finish].description;$('fabric').textContent=current.fabric+(current.fabricWeightGsm?` · ${current.fabricWeightGsm} gsm`:'');$('production').textContent=`Usually ${current.production90Days} production days according to the supplier. Shipping time is additional; estimates may vary.`;$('shipping').textContent='Calculated for your delivery address before payment when sales open.';renderPreview(current.selection.color);}catch{current=null;$('selection-error').textContent='Choose a valid size, color and whole quantity from 1 to 99.';}}
-try{config=productOptions(new URL(location.href).searchParams.get('sku'));$('collection').textContent=`The ${config.collection} Collection`;$('title').textContent=`${config.collection} ${names[config.garment]}`;document.title=$('title').textContent+' | Kintsugi Aurelius';artwork.src=`artwork-previews/${config.collection.toLowerCase()}-layer.webp`;source=new Image();source.src=config.collection==='Statue'?`product-colors/${config.sku}-marble.webp`:config.sku==='crest-sweatshirt'?'product-colors/crest-sweatshirt-base.webp':`previews/${config.sku}-1254.webp`;source.alt=`${$('title').textContent} approved original design`;canvas=document.createElement('canvas');canvas.hidden=true;canvas.setAttribute('role','img');$('preview').append(source,canvas);if(config.sku==='crest-sweatshirt'){overlay=new Image();overlay.src='artwork-previews/crest-layer.webp';}options($('finish'),config.products.map(p=>({value:p.finish,label:`${FINISHES[p.finish].name} — ${FINISHES[p.finish].method}`})),'dtf');$('finish').addEventListener('change',updateColors);$('color').addEventListener('change',updateSizes);$('size').addEventListener('change',update);$('quantity').addEventListener('input',update);$('options').addEventListener('submit',e=>{e.preventDefault();if(!current||$('preview').dataset.status!=='ready'){ $('selection-error').textContent='Wait for a valid selection and its color preview before saving.';return;}try{const bag=addToBag(current.selection);$('saved').textContent='Selection saved. You can review or change it in your bag; purchasing remains closed.';document.querySelector('[data-bag-count]').textContent=`(${bag.reduce((n,i)=>n+i.quantity,0)})`;}catch(e){$('selection-error').textContent=e.message;}});
- for(const [id,f]of Object.entries(FINISHES)){const article=document.createElement('article'),sample=document.createElement('div'),h=document.createElement('h3'),desc=document.createElement('p'),status=document.createElement('p');sample.className='finish-sample '+id;sample.setAttribute('aria-label',f.method+' fabric texture illustration');sample.append(document.createElement('span'));h.textContent=f.name+' — '+f.method;desc.textContent=f.description;status.textContent=config.products.some(p=>p.finish===id)?'Offered for this garment. Final product images coming soon.':'Unavailable for this garment and approved artwork.';article.append(sample,h,desc,status);$('comparison').append(article);}
- $('enlarge').addEventListener('click',()=>{const dialog=document.createElement('dialog');dialog.className='product-preview-dialog';const close=document.createElement('button');close.textContent='Close preview';const full=new Image();full.src=canvas.hidden?source.src:canvas.toDataURL();full.alt=canvas.getAttribute('aria-label')||source.alt;dialog.append(close,full);document.body.append(dialog);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{dialog.remove();$('enlarge').focus();});dialog.showModal();});$('product').hidden=false;$('loading').hidden=true;document.querySelector('[data-bag-count]').textContent=`(${readBag().reduce((n,i)=>n+i.quantity,0)})`;updateColors();
+async function renderPreview(color){
+ const version=++renderVersion,ref=references[p.productCode],custom=p.variants[0].color==='Custom print background';
+ const imageKey=custom?'DEFAULT':p.productCode==='40N8V1'?{Black:'black0',White:'white0'}[color]:color;
+ const url=ref?.images[imageKey];
+ $('preview').dataset.status='rendering';$('preview').replaceChildren();$('enlarge').disabled=true;
+ const image=new Image();image.alt=`PrintKK ${p.name}${custom?' sample garment':' in '+color} — supplier sample print, not the ${config.collection} design`;
+ const artworkCard=document.createElement('div');artworkCard.className='collection-artwork';artworkCard.style.backgroundColor=swatches[color];
+ const artwork=new Image();artwork.src=`artwork-previews/${config.collection.toLowerCase()}-layer.webp`;artwork.alt=`Approved ${config.collection} artwork — placement on the garment is not yet verified`;
+ artworkCard.append(artwork);
+ const caption=document.createElement('p');caption.className='caption';caption.textContent=custom?`${color} printed-background concept. Final garment color and panel coverage require a supplier proof.`:`Approved artwork for a bounded ${FINISHES[p.finish].method} print. Position and scale require a supplier proof.`;
+ $('preview').append(image);$('artwork-reference').replaceChildren(artworkCard,caption);
+ $('preview-note').textContent=`Supplier garment reference · ${p.printArea}. The supplier's sample print is not our collection design. Our product mockup is pending.`;
+ if(!url){image.remove();$('preview').dataset.status='error';$('preview-note').textContent='A matching supplier garment reference is not available. The collection artwork is shown separately; the product mockup is pending.';return;}
+ image.src=url;
+ try{await Promise.all([image.decode(),artwork.decode()]);if(version!==renderVersion)return;source=image;$('preview').dataset.status='ready';$('enlarge').disabled=false;}
+ catch{if(version!==renderVersion)return;image.remove();$('preview').dataset.status='error';$('preview-note').textContent='Supplier garment reference could not load. The product mockup remains pending.';}
+}
+function update(){
+ $('saved').textContent='';
+ try{
+  current=resolveSelection({sku:config.sku,finish:$('finish').value,color:$('color').value,size:$('size').value,quantity:Number($('quantity').value)});
+  $('selection-error').textContent='';$('price').textContent=money(current.subtotalCents);
+  const small=document.createElement('small');small.textContent=`${money(current.unitPriceCents)} each · USD · proposed price`;$('price').append(small);
+  $('finish-description').textContent=FINISHES[p.finish].description;$('fabric').textContent=current.fabric+(current.fabricWeightGsm?` · ${current.fabricWeightGsm} gsm`:'');
+  const days=current.production90Days;$('production').textContent=`Usually ${days} production ${days===1?'day':'days'}, according to the supplier. Shipping time is additional; estimates may vary.`;
+  $('shipping').textContent='Shown for your delivery address before payment when purchasing opens.';
+  renderPreview(current.selection.color);
+ }catch{current=null;$('selection-error').textContent='Choose a supported size, color and whole quantity from 1 to 99.';}
+}
+try{
+ config=productOptions(new URL(location.href).searchParams.get('sku'));
+ $('collection').textContent=`The ${config.collection} Collection`;$('title').textContent=`${config.collection} ${names[config.garment]}`;document.title=$('title').textContent+' | Kintsugi Aurelius';
+ const artReference=document.createElement('div');artReference.id='artwork-reference';$('preview-note').after(artReference);
+ options($('finish'),config.products.map(p=>({value:p.finish,label:`${FINISHES[p.finish].name} — ${FINISHES[p.finish].method}`})),'dtf');
+ $('finish').addEventListener('change',updateColors);$('color').addEventListener('change',updateSizes);$('size').addEventListener('change',update);$('quantity').addEventListener('input',update);
+ $('options').addEventListener('submit',e=>{
+  e.preventDefault();if(!current){$('selection-error').textContent='Choose valid garment options before saving.';return;}
+  try{const saved=addToBag(current.selection);$('saved').textContent='Design saved on this device. Saving does not place an order or reserve stock.';document.querySelector('[data-bag-count]').textContent=`(${saved.reduce((n,i)=>n+i.quantity,0)})`;}
+  catch(e){$('selection-error').textContent=e.message;}
+ });
+ for(const [id,f]of Object.entries(FINISHES)){
+  if(id==='embroidery')continue;
+  const article=document.createElement('article'),h=document.createElement('h3'),desc=document.createElement('p'),status=document.createElement('p');
+  h.textContent=f.name+' — '+f.method;desc.textContent=f.description;status.textContent=config.products.some(p=>p.finish===id)?'Supported for this garment; collection product mockup pending.':'Unavailable for this garment.';
+  article.append(h,desc,status);$('comparison').append(article);
+ }
+ $('enlarge').addEventListener('click',()=>{if(!source)return;const dialog=document.createElement('dialog');dialog.className='product-preview-dialog';const close=document.createElement('button');close.textContent='Close reference';const full=new Image();full.src=source.src;full.alt=source.alt;dialog.append(close,full);document.body.append(dialog);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{dialog.remove();$('enlarge').focus();});dialog.showModal();});
+ $('product').hidden=false;$('loading').hidden=true;document.querySelector('[data-bag-count]').textContent=`(${readBag().reduce((n,i)=>n+i.quantity,0)})`;updateColors();
 }catch{$('loading').textContent='This garment is not available. Return to the collections to choose a product.';}

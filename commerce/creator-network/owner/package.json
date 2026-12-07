@@ -1,0 +1,11 @@
+{
+  "name": "ka-owner-portal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test portal.test.mjs"
+  },
+  "dependencies": {
+    "jose": "6.3.0"
+  }
+}

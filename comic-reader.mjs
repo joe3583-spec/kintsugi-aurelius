@@ -27,6 +27,7 @@ function showPage(page){
  image.src=service+current.image;
  const upcoming=book.pages[index+1];if(upcoming?.image){const preload=new Image();preload.src=service+upcoming.image;}
 }
+function turn(page){showPage(page);viewport.scrollIntoView({block:'start',behavior:'instant'});}
 async function load(){
  if(!titles[episode]){status.textContent='Choose an episode from the Comics page.';error.hidden=true;return;}
  const download=service+'/'+files[episode];$('download-book').href=download;$('fallback-download').href=download;
@@ -40,13 +41,13 @@ async function load(){
   picker.replaceChildren(...book.pages.map((p,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=p.label;return option;}));picker.disabled=false;showPage(requestedPage());
  }catch{fail('The comic could not load. Please try again.');}
 }
-previous.addEventListener('click',()=>showPage(index-1));next.addEventListener('click',()=>showPage(index+1));picker.addEventListener('change',()=>showPage(Number(picker.value)));
+previous.addEventListener('click',()=>turn(index-1));next.addEventListener('click',()=>turn(index+1));picker.addEventListener('change',()=>turn(Number(picker.value)));
 $('retry').addEventListener('click',()=>book?showPage(index):load());
 $('zoom').addEventListener('change',event=>{sheet.style.width=`${event.target.value}%`;sheet.style.maxWidth=event.target.value==='100'?'900px':'none';});
-document.addEventListener('keydown',event=>{if(!book||event.altKey||event.metaKey||event.ctrlKey||/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(event.target.tagName))return;if(event.key==='ArrowRight'){event.preventDefault();showPage(index+1);}if(event.key==='ArrowLeft'){event.preventDefault();showPage(index-1);}});
+document.addEventListener('keydown',event=>{if(!book||event.altKey||event.metaKey||event.ctrlKey||/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(event.target.tagName))return;if(event.key==='ArrowRight'){event.preventDefault();turn(index+1);}if(event.key==='ArrowLeft'){event.preventDefault();turn(index-1);}});
 viewport.addEventListener('touchstart',event=>{if(event.touches.length===1)touch={x:event.touches[0].clientX,y:event.touches[0].clientY};},{passive:true});
-viewport.addEventListener('touchend',event=>{if(!touch||!book||$('zoom').value!=='100')return;const point=event.changedTouches[0],dx=point.clientX-touch.x,dy=point.clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.7)showPage(index+(dx<0?1:-1));},{passive:true});
+viewport.addEventListener('touchend',event=>{if(!touch||!book||$('zoom').value!=='100')return;const point=event.changedTouches[0],dx=point.clientX-touch.x,dy=point.clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.7)turn(index+(dx<0?1:-1));},{passive:true});
 load();
 
 const header=document.querySelector('.ka-header');
-if(header){const measure=()=>document.documentElement.style.setProperty('--reader-header-height',`${header.getBoundingClientRect().height}px`);measure();if('ResizeObserver' in window)new ResizeObserver(measure).observe(header);}
+if(header){const toolbar=document.querySelector('.reader-tools');const measure=()=>{document.documentElement.style.setProperty('--reader-header-height',`${header.getBoundingClientRect().height}px`);document.documentElement.style.setProperty('--reader-controls-height',`${toolbar.getBoundingClientRect().height}px`);};measure();if('ResizeObserver' in window){const observer=new ResizeObserver(measure);observer.observe(header);observer.observe(toolbar);}}

@@ -1,0 +1,10 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE categories(id TEXT PRIMARY KEY,label TEXT NOT NULL UNIQUE,active INTEGER NOT NULL DEFAULT 1 CHECK(active IN(0,1)));
+CREATE TABLE applications(id TEXT PRIMARY KEY,email TEXT NOT NULL,name TEXT NOT NULL,category_id TEXT NOT NULL REFERENCES categories(id),bio TEXT NOT NULL,portfolio TEXT NOT NULL,sample_reference TEXT NOT NULL,rights_declared INTEGER NOT NULL CHECK(rights_declared=1),status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN('pending','needs_information','approved','declined')),created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+CREATE TABLE invitations(id TEXT PRIMARY KEY,token_hash TEXT NOT NULL UNIQUE,email TEXT NOT NULL,created_by TEXT NOT NULL,expires_at INTEGER NOT NULL,redeemed_at INTEGER,revoked_at INTEGER,application_id TEXT UNIQUE REFERENCES applications(id));
+CREATE TABLE creators(id TEXT PRIMARY KEY,identity_subject TEXT NOT NULL UNIQUE,application_id TEXT NOT NULL UNIQUE REFERENCES applications(id),status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN('pending','active','suspended')),created_at INTEGER NOT NULL);
+CREATE TABLE audit_events(id TEXT PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,entity_id TEXT NOT NULL,created_at INTEGER NOT NULL);
+CREATE INDEX applications_status ON applications(status,created_at);
+CREATE TRIGGER creator_approval_insert BEFORE INSERT ON creators WHEN NEW.status='active' AND NOT EXISTS(SELECT 1 FROM applications WHERE id=NEW.application_id AND status='approved') BEGIN SELECT RAISE(ABORT,'approval required'); END;
+CREATE TRIGGER creator_approval_update BEFORE UPDATE ON creators WHEN NEW.status='active' AND NOT EXISTS(SELECT 1 FROM applications WHERE id=NEW.application_id AND status='approved') BEGIN SELECT RAISE(ABORT,'approval required'); END;
+INSERT INTO categories(id,label) VALUES ('author','Authors and novelists'),('poet','Poets'),('comic','Comic book creators'),('illustrator','Illustrators'),('visual','Visual artists'),('screenwriter','Screenwriters'),('film','Filmmakers'),('animation','Animators'),('photo','Photographers'),('music','Musicians');

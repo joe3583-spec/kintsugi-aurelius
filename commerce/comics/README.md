@@ -1,6 +1,6 @@
 # DUMPERS digital comic delivery
 
-Episodes 1 and 2 are free by Steven's explicit instruction on December 7, 2026. Episode 3 is priced at $1.99 when its illustrated edition is ready; it is not included in this free service.
+Episodes 1 and 2 are free by Steven's explicit instruction on December 7, 2026. Episode 3 is priced at $5.99 when its illustrated edition is ready; it is not included in this free service.
 
 Live service: https://ka-comics-downloads.joe3583.workers.dev
 Worker: ka-comics-downloads. Bind FILES to the existing private R2 bucket kintsugi-aurelius-private. The code serves only four exact allowlisted objects: two EPUBs and their covers. Other books remain behind the existing purchaser-only digital store. No upload, listing, deletion or arbitrary object access is exposed.

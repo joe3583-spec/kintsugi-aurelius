@@ -1,7 +1,10 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { dashboard, views } from './views.mjs';
+import { dashboard, views, records, creatorPage } from './views.mjs';
 
 import {reviewSections, reviewPage, saveDecision} from './review.mjs';
+
+import {ownerPath, acceptPath, creationForm, revokeForm, ownerAction, readForm, recipientForm, acceptInvitation} from './invitations.mjs';
+import {policyKeys, policyCheck, evaluation} from './invite-policy.mjs';
 
 let cachedIssuer;
 let keySet;
@@ -27,28 +30,54 @@ function response(body, status, extra = {}) {
 
 export async function serve(request, env, resolveKeys = keys) {
   const url = new URL(request.url);
-  if (url.origin !== 'https://kintsugiaurelius.com' || !views.has(url.pathname)) {
+  const recipient = url.pathname === acceptPath;
+  const policy = [policyKeys,policyCheck].includes(url.pathname);
+  if (url.origin !== 'https://kintsugiaurelius.com' || !(views.has(url.pathname) || recipient || policy)) {
     return response('Page unavailable.', 404);
   }
   if (!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_ISSUER)
       || !env.ACCESS_AUD || !env.OWNER_EMAIL) {
     return response('Owner access is unavailable.', 503);
   }
+  if (policy) {
+    try {return await evaluation(request,url.pathname,env,resolveKeys);} catch {return response('Unavailable.',403);}
+  }
+  const inviteReady = !!env.INVITE_AUD && env.INVITE_AUD !== env.ACCESS_AUD && Number(env.INVITE_SEAT_BUDGET)>0;
+  if (recipient && !inviteReady) return response('Creator invitations are unavailable.',503);
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   if (!token) return response('Authentication required.', 401);
-  let subject;
+  let subject,email;
   try {
     const {payload} = await jwtVerify(token, resolveKeys(env.ACCESS_ISSUER), {
-      issuer: env.ACCESS_ISSUER, audience: env.ACCESS_AUD, algorithms: ['RS256'],
+      issuer: env.ACCESS_ISSUER, audience: recipient ? env.INVITE_AUD : env.ACCESS_AUD, algorithms: ['RS256'],
       requiredClaims: ['exp', 'iat', 'sub', 'email', 'type']
     });
     subject = payload.sub;
+    email = typeof payload.email==='string' ? payload.email.toLowerCase() : '';
     if (typeof subject !== 'string' || !subject || payload.type !== 'app' || typeof payload.email !== 'string'
-        || payload.email.toLowerCase() !== env.OWNER_EMAIL.toLowerCase()) {
+        || !email || (!recipient && email !== env.OWNER_EMAIL.toLowerCase())) {
       return response('Access denied.', 403);
     }
   } catch {
     return response('Access denied.', 403);
+  }
+  const ownerInvites = url.pathname===ownerPath && inviteReady;
+  if (recipient || ownerInvites) {
+    try {
+      let result;
+      if (request.method==='POST' && (recipient || url.searchParams.get('manage')==='1')) {
+        const parsed=await readForm(request);
+        result=parsed.form ? (recipient ? await acceptInvitation(parsed.form,env.CREATOR_DB,token,{email,sub:subject}) :
+          await ownerAction(parsed.form,env.CREATOR_DB,token,subject,Number(env.INVITE_SEAT_BUDGET))) : parsed;
+      } else if (request.method==='GET'||request.method==='HEAD') {
+        if (recipient) result=await recipientForm(env.CREATOR_DB,token,email);
+        else if (url.searchParams.has('revoke')) result=await revokeForm(env.CREATOR_DB,url.searchParams.get('revoke'),token);
+        else result={html:await creationForm(token)+await records(env.CREATOR_DB,views.get(ownerPath),url)};
+      } else return response('Method unavailable.',405);
+      if (!result.html) return response(request.method==='HEAD'?null:result.body,result.status,result.headers);
+      const html=recipient ? creatorPage(result.html) : await dashboard(url,env.CREATOR_DB,result.html);
+      return response(request.method==='HEAD'?null:html,200,{'Content-Type':'text/html; charset=utf-8'});
+    } catch {return response('Invitation service unavailable.',503);}
   }
   const section = reviewSections.get(url.pathname);
   const record = url.searchParams.get('record');

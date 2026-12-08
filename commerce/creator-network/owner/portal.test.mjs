@@ -144,3 +144,94 @@ test('database failure rolls back audit and status together',async()=>{
   assert.equal(sql.prepare("SELECT count(*) n FROM audit_events WHERE entity_id='fail-write'").get().n,0);
   sql.exec('DROP TRIGGER break_update');
 });
+
+const inviteConfig={INVITE_AUD:'fixture-creator',INVITE_SEAT_BUDGET:'49'};
+const inviteOwner='/admin/invitations';
+const inviteRecipient='/creator-invite';
+const readInvite=(path,token=valid)=>run(request(path,token),inviteConfig);
+async function inviteFields(path,token=valid) {
+  const r=await readInvite(path,token);
+  assert.equal(r.status,200);
+  const body=await r.text();
+  return Object.fromEntries([...body.matchAll(/type="hidden" name="([^"]+)" value="([^"]*)"/g)].map(m=>[m[1],m[2]]));
+}
+function invitePost(path,fields,token=valid,origin=host,config=inviteConfig) {
+  return run(new Request(host+path,{method:'POST',headers:{
+    Origin:origin,'Cf-Access-Jwt-Assertion':token
+  },body:new URLSearchParams(fields)}),config);
+}
+async function makeInvite(email) {
+  const fields=await inviteFields(inviteOwner);
+  const res=await invitePost(inviteOwner+'?manage=1',{...fields,email});
+  assert.equal(res.status,200);
+  const html=await res.text();
+  const code=html.match(/<code>([\w-]{43})<\/code>/)[1];
+  return {id:fields.id,code,fields,email};
+}
+const profile={name:'Example Composer',category:'music',bio:'Original work.',portfolio:'https://example.invalid/portfolio',sample:'https://example.invalid/sample',rights:'yes'};
+const creatorToken=email=>sign({aud:inviteConfig.INVITE_AUD,email,sub:'creator-'+email});
+test('invite is single-use, hashed at rest, email-bound, and commits membership and audit together',async()=>{
+  const inv=await makeInvite('new@example.invalid');
+  const t=await creatorToken(inv.email), other=await creatorToken('other@example.invalid');
+  assert.equal((await readInvite(inviteOwner,t)).status,403);
+  assert.equal((await readInvite(inviteRecipient,valid)).status,403);
+  assert.equal((await readInvite(inviteRecipient,other)).status,403);
+  const form={...await inviteFields(inviteRecipient,t),...profile,code:inv.code};
+  assert.equal((await invitePost(inviteRecipient,form,t,'https://other.invalid')).status,403);
+  assert.equal((await invitePost(inviteRecipient,form,other)).status,403);
+  assert.equal((await invitePost(inviteRecipient,{...form,code:'z'.repeat(43)},t)).status,409);
+  assert.equal((await invitePost(inviteRecipient,{...form,rights:'no'},t)).status,400);
+  assert.equal((await invitePost(inviteRecipient,{...form,sample:'javascript:alert(1)'},t)).status,400);
+  const results=await Promise.all([invitePost(inviteRecipient,form,t),invitePost(inviteRecipient,form,t)]);
+  assert.deepEqual(results.map(x=>x.status).sort(),[200,409]);
+  const row=sql.prepare('SELECT * FROM invitations WHERE id=?').get(inv.id);
+  assert.notEqual(row.token_hash,inv.code);
+  assert.ok(row.redeemed_at);
+  assert.equal(sql.prepare('SELECT status FROM creators WHERE application_id=?').get(row.application_id).status,'active');
+  assert.equal(sql.prepare("SELECT COUNT(*) n FROM audit_events WHERE entity_id=? AND action='invitation.accepted'").get(inv.id).n,1);
+  assert.doesNotMatch(await (await readInvite(inviteOwner)).text(),new RegExp(inv.code));
+});
+test('duplicate issuance, expiry, revocation and capacity are enforced in the write transaction',async()=>{
+  const inv=await makeInvite('closing@example.invalid');
+  const t=await creatorToken(inv.email);
+  const f={...await inviteFields(inviteRecipient,t),...profile,code:inv.code};
+  assert.equal((await invitePost(inviteOwner+'?manage=1',{...inv.fields,email:inv.email})).status,409);
+  const revoke=await inviteFields(inviteOwner+'?revoke='+inv.id);
+  assert.equal((await invitePost(inviteOwner+'?manage=1',revoke)).status,400);
+  assert.equal((await invitePost(inviteOwner+'?manage=1',{...revoke,confirm:'yes'})).status,303);
+  assert.equal((await invitePost(inviteRecipient,f,t)).status,409);
+  const replaced=await makeInvite(inv.email);
+  sql.prepare('UPDATE invitations SET expires_at=0 WHERE id=?').run(replaced.id);
+  assert.equal((await readInvite(inviteRecipient,t)).status,403);
+  const create={...await inviteFields(inviteOwner),email:'over-budget@example.invalid'};
+  assert.equal((await invitePost(inviteOwner+'?manage=1',create,valid,host,{...inviteConfig,INVITE_SEAT_BUDGET:1})).status,409);
+});
+test('accepted invitation links an existing approved application and never reactivates suspended membership',async()=>{
+  seed('prior-app','approved');
+  sql.prepare("UPDATE applications SET email='prior@example.invalid' WHERE id='prior-app'").run();
+  const inv=await makeInvite('prior@example.invalid');
+  const t=await creatorToken(inv.email);
+  const form={...await inviteFields(inviteRecipient,t),...profile,code:inv.code};
+  assert.equal((await invitePost(inviteRecipient,form,t)).status,200);
+  assert.equal(sql.prepare('SELECT application_id FROM invitations WHERE id=?').get(inv.id).application_id,'prior-app');
+  sql.prepare("UPDATE creators SET status='suspended' WHERE application_id='prior-app'").run();
+  const newForm={...await inviteFields(inviteOwner),email:inv.email};
+  assert.equal((await invitePost(inviteOwner+'?manage=1',newForm)).status,409);
+});
+test('Access evaluation only admits open invite addresses and publishes public signing material',async()=>{
+  sql.exec(readFileSync(new URL('../migrations/001-invitation-policy.sql',import.meta.url),'utf8'));
+  const inv=await makeInvite('policy@example.invalid');
+  const {createLocalJWKSet,jwtVerify}=await import('jose');
+  const keys=await (await readInvite('/creator-invite-policy/keys',null)).json();
+  assert.equal(keys.keys.length,1); assert.equal(keys.keys[0].d,undefined);
+  const check=async token=>run(new Request(host+'/creator-invite-policy/evaluate',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({token})}),inviteConfig);
+  for (const email of [inv.email,'nobody@example.invalid']) {
+    const nonce=crypto.randomUUID();
+    const token=await sign({nonce,identity:{email}});
+    const reply=await (await check(token)).json();
+    const {payload}=await jwtVerify(reply.token,createLocalJWKSet(keys));
+    assert.equal(payload.nonce,nonce);assert.equal(payload.success,email===inv.email);
+  }
+  assert.equal((await check('invalid')).status,403);
+});

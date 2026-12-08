@@ -6,7 +6,7 @@ const sections = [
   {path:'/admin/creators', title:'Creators', fields:['Name','Specialty','Status'],
    query:'SELECT c.id, a.name AS Name, k.label AS Specialty, c.status AS Status FROM creators c JOIN applications a ON a.id=c.application_id JOIN categories k ON k.id=a.category_id ORDER BY c.created_at DESC, c.id'},
   {path:'/admin/invitations', title:'Invitations', fields:['Email','Status'],
-   query:"SELECT email AS Email, CASE WHEN revoked_at IS NOT NULL THEN 'Revoked' WHEN redeemed_at IS NOT NULL THEN 'Redeemed' WHEN expires_at <= unixepoch() THEN 'Expired' ELSE 'Open' END AS Status FROM invitations ORDER BY expires_at DESC, id"},
+   query:"SELECT id,email AS Email, CASE WHEN revoked_at IS NOT NULL THEN 'Revoked' WHEN redeemed_at IS NOT NULL THEN 'Redeemed' WHEN expires_at <= unixepoch() THEN 'Expired' ELSE 'Open' END AS Status FROM invitations ORDER BY expires_at DESC, id"},
   {path:'/admin/activity', title:'Activity', fields:['Event','Record','Time (UTC)'],
    query:"SELECT action AS Event, entity_id AS Record, strftime('%Y-%m-%d %H:%M', created_at,'unixepoch') AS [Time (UTC)] FROM audit_events ORDER BY created_at DESC, id"}
 ];
@@ -14,7 +14,7 @@ export const views = new Map(sections.map(section => [section.path,section]));
 views.set('/admin/', sections[0]);
 
 const style = `
-dt,legend{color:#efd6a2;font-weight:600}dd{margin:0 0 .8rem;overflow-wrap:anywhere;white-space:pre-wrap}fieldset{border:1px solid #64604b}form label{display:flex;gap:.5rem;align-items:center;min-height:44px}form input{flex:none}form button{min-height:44px;padding:.4rem 1rem;font:inherit;background:#efd6a2;color:#171815;border-radius:.25rem}form :focus-visible{outline:3px solid #ffdf94;outline-offset:2px}
+code{overflow-wrap:anywhere}form label{flex-wrap:wrap}form input:not([type=checkbox]):not([type=radio]),form select,form textarea{max-width:100%;padding:.5rem;font:inherit}dt,legend{color:#efd6a2;font-weight:600}dd{margin:0 0 .8rem;overflow-wrap:anywhere;white-space:pre-wrap}fieldset{border:1px solid #64604b}form label{display:flex;gap:.5rem;align-items:center;min-height:44px}form input{flex:none}form button{min-height:44px;padding:.4rem 1rem;font:inherit;background:#efd6a2;color:#171815;border-radius:.25rem}form :focus-visible{outline:3px solid #ffdf94;outline-offset:2px}
 * {box-sizing:border-box} html {color-scheme:dark} body {margin:0;color:#f5f0e8;background:#171815;font:1rem/1.55 system-ui,sans-serif}
 main,header,nav {max-width:68rem;margin:auto;padding:1rem clamp(1rem,5vw,4rem)}
 header {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #64604b;gap:1rem}
@@ -34,7 +34,7 @@ async function overview(db) {
   const cards = [['applications','Pending applications',row.pending],['creators','Active creators',row.active],['invitations','Open invitations',row.open]];
   return '<div class="cards">'+cards.map(([path,label,count]) => `<a class="card" href="/admin/${path}">${label}<strong>${escape(count)}</strong></a>`).join('')+'</div>';
 }
-async function records(db, section, url) {
+export async function records(db, section, url) {
   const requested = Number(url.searchParams.get('page') || 1);
   const page = Number.isSafeInteger(requested) && requested > 0 && requested <= 1000000 ? requested : 1;
   const {results} = await db.prepare(section.query+' LIMIT 26 OFFSET ?').bind((page-1)*25).all();
@@ -42,7 +42,7 @@ async function records(db, section, url) {
   let body = '<p>No records on this page.</p>';
   if (results.length) {
     body = '<table><thead><tr>'+fields.map(f => '<th scope="col">'+f+'</th>').join('')+'</tr></thead><tbody>'
-      +results.slice(0,25).map(row => '<tr>'+fields.map(f => '<td>'+(f==='Name' && reviewSections.has(section.path) ? '<a href="?record='+encodeURIComponent(row.id)+'">'+escape(row[f])+'</a>' : escape(row[f]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      +results.slice(0,25).map(row => '<tr>'+fields.map(f => '<td>'+(f==='Name' && reviewSections.has(section.path) ? '<a href="?record='+encodeURIComponent(row.id)+'">'+escape(row[f])+'</a>' : f==='Email' && section.path==='/admin/invitations' && row.Status==='Open' ? '<a href="?revoke='+encodeURIComponent(row.id)+'">'+escape(row[f])+'</a>' : escape(row[f]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   }
   const previous = page>1 ? `<a href="?page=${page-1}">Previous page</a>` : '';
   const next = results.length>25 ? `<a href="?page=${page+1}">Next page</a>` : '';
@@ -57,4 +57,10 @@ export async function dashboard(url, db, detail) {
 <title>${section.title} · Owner portal · Kintsugi Aurelius</title><style>${style}</style>
 <header><span class="brand">Kintsugi Aurelius</span><a href="/cdn-cgi/access/logout">Sign out</a></header>
 <nav aria-label="Owner portal">${nav}</nav><main><h1>${section.title}</h1>${content}</main></html>`;
+}
+
+export function creatorPage(body) {
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Creator invitation · Kintsugi Aurelius</title><style>${style}</style>
+    <header><span class="brand">Kintsugi Aurelius</span></header><main><h1>Creator invitation</h1>${body}</main></html>`;
 }

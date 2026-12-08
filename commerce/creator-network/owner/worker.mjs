@@ -80,8 +80,6 @@ export async function serve(request, env, resolveKeys = keys) {
     if (recipient) {
       const member=await membership(env.CREATOR_DB,subject,email);
       if (member) {
-        // A repeated invitation POST must not be treated as a new studio request.
-        if (request.method==='POST' && url.searchParams.get('studio')!=='1') return response('Invitation already closed.',409);
         return render(await studio(request,env.CREATOR_DB,token,member),'Creator account');
       }
     }

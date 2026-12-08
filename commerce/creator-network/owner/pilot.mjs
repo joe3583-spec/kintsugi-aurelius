@@ -90,11 +90,11 @@ export async function studio(request,db,assertion,member) {
     const latest=await db.prepare("SELECT title,body FROM creator_reviews WHERE creator_id=? AND kind='profile' ORDER BY rowid DESC LIMIT 1").bind(cid).first();
     const link='https://kintsugiaurelius.com/creators/'+encodeURIComponent(member.slug);
     const profile=`<h2>Your profile</h2><p>Your personal link opens to visitors after owner approval.</p><p><a href="${link}">${link}</a></p>
-      <form method="post" action="/creator-invite?studio=1">${await formFields(assertion,'profile',crypto.randomUUID())}
+      <form method="post" action="${home}">${await formFields(assertion,'profile',crypto.randomUUID())}
       <label>Display name <input name="title" maxlength="150" value="${escape(latest?.title||member.name)}" required></label>
       <label>Public biography <textarea name="body" maxlength="2000" required>${escape(latest?.body||member.bio)}</textarea></label>
       <button name="mode" value="draft">Save draft</button> <button name="mode" value="submit">Submit profile for review</button></form>`;
-    return {html:profile+`<h2>Submit original work</h2><form method="post" action="/creator-invite?studio=1">${await formFields(assertion,'work',crypto.randomUUID())}
+    return {html:profile+`<h2>Submit original work</h2><form method="post" action="${home}">${await formFields(assertion,'work',crypto.randomUUID())}
       <label>Work title <input name="title" maxlength="150" required></label>
       <label>Original text or private review link <textarea name="body" maxlength="12000" required></textarea></label>
       <label><input type="checkbox" name="rights" value="yes" required> I own this work or have permission to submit it.</label>
@@ -104,6 +104,7 @@ export async function studio(request,db,assertion,member) {
   if (request.method!=='POST') return error(405,'Method unavailable.');
   const check=await verifiedForm(request,assertion); if(!check.form) return check;
   const f=check.form,kind=f.get('operation'),title=(f.get('title')||'').trim(),body=(f.get('body')||'').trim(),mode=f.get('mode');
+  if (kind==='accept') return error(409,'Invitation already closed.');
   if (!['profile','work'].includes(kind)||!['draft','submit'].includes(mode)||!title||title.length>150||!body||
       body.length>(kind==='profile'?2000:12000)||(kind==='work'&&(f.get('rights')!=='yes'||mode!=='submit'))) return error(400,'Check the title, content and submission details.');
   const result=await db.prepare(`INSERT OR IGNORE INTO creator_reviews(id,creator_id,kind,title,body,status,created_at)

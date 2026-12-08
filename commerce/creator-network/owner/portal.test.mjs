@@ -272,6 +272,7 @@ test('owner reviews each paid edition and only its exact page grant can read the
     return {size:5539187,body:pageBytes};
   }}};
   const img=await fetchReviewImage(selection,ownerDb,'GET',async(url,options)=>{
+    assert.equal(options.redirect,'manual');
     actualGrant=options.headers.Authorization;
     return serveFiles(new Request(url,options),storage,verifier);
   });
@@ -281,5 +282,8 @@ test('owner reviews each paid edition and only its exact page grant can read the
   for(const [path,auth] of [['/pages/4/17',actualGrant],['/pages/4/18',''],['/pages/4/18','Bearer '+valid],['/pages/4/19',actualGrant]]){
     assert.ok([401,403,404].includes((await serveFiles(new Request(filesOrigin+path,{headers:{Authorization:auth}}),storage,verifier)).status));
   }
+  await assert.rejects(fetchReviewImage(selection,ownerDb,'GET',async()=>new Response(null,{
+    status:302,headers:{Location:'https://example.invalid/'}
+  })),/Page unavailable/);
   assert.equal(fileReads,1);
 });

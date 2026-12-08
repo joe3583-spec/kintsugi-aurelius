@@ -38,7 +38,7 @@ export async function fetchReviewImage(selection,db,method,send=fetch) {
   const kid=await calculateJwkThumbprint(jwk);
   const grant=await new SignJWT({path}).setProtectedHeader({alg:'RS256',typ:grantType,kid})
     .setIssuer(publisher).setAudience(filesOrigin).setIssuedAt().setExpirationTime('30s').sign(await importJWK(jwk,'RS256'));
-  const remote=await send(filesOrigin+path,{method,redirect:'error',headers:{Authorization:'Bearer '+grant}});
+  const remote=await send(filesOrigin+path,{method,redirect:'manual',headers:{Authorization:'Bearer '+grant}});
   if(remote.status!==200 || remote.headers.get('Content-Type')!=='image/jpeg') throw new Error('Page unavailable');
   return remote;
 }

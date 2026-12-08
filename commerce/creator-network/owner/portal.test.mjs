@@ -100,6 +100,7 @@ for (const decision of ['needs_information','approved','declined']) {
     const replies = await Promise.all([post(path,form),post(path,form)]);
     assert.deepEqual(replies.map(r=>r.status).sort(),[303,409]);
     assert.equal(replies.find(r=>r.status===303).headers.get('Location'),path);
+    assert.equal(replies[0].headers.get("Referrer-Policy"),"same-origin");
     assert.equal(sql.prepare('SELECT status FROM applications WHERE id=?').get(decision).status,decision);
     const audit = sql.prepare('SELECT actor,action FROM audit_events WHERE entity_id=?').all(decision);
     assert.equal(audit.length,1);

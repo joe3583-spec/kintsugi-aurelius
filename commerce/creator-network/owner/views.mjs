@@ -1,9 +1,10 @@
+import {escape, reviewSections} from './review.mjs';
 const sections = [
   {path:'/admin', title:'Overview'},
   {path:'/admin/applications', title:'Applications', fields:['Name','Specialty','Status'],
-   query:'SELECT a.name AS Name, c.label AS Specialty, a.status AS Status FROM applications a JOIN categories c ON c.id=a.category_id ORDER BY a.created_at DESC, a.id'},
+   query:'SELECT a.id, a.name AS Name, c.label AS Specialty, a.status AS Status FROM applications a JOIN categories c ON c.id=a.category_id ORDER BY a.created_at DESC, a.id'},
   {path:'/admin/creators', title:'Creators', fields:['Name','Specialty','Status'],
-   query:'SELECT a.name AS Name, k.label AS Specialty, c.status AS Status FROM creators c JOIN applications a ON a.id=c.application_id JOIN categories k ON k.id=a.category_id ORDER BY c.created_at DESC, c.id'},
+   query:'SELECT c.id, a.name AS Name, k.label AS Specialty, c.status AS Status FROM creators c JOIN applications a ON a.id=c.application_id JOIN categories k ON k.id=a.category_id ORDER BY c.created_at DESC, c.id'},
   {path:'/admin/invitations', title:'Invitations', fields:['Email','Status'],
    query:"SELECT email AS Email, CASE WHEN revoked_at IS NOT NULL THEN 'Revoked' WHEN redeemed_at IS NOT NULL THEN 'Redeemed' WHEN expires_at <= unixepoch() THEN 'Expired' ELSE 'Open' END AS Status FROM invitations ORDER BY expires_at DESC, id"},
   {path:'/admin/activity', title:'Activity', fields:['Event','Record','Time (UTC)'],
@@ -13,6 +14,7 @@ export const views = new Map(sections.map(section => [section.path,section]));
 views.set('/admin/', sections[0]);
 
 const style = `
+dt,legend{color:#efd6a2;font-weight:600}dd{margin:0 0 .8rem;overflow-wrap:anywhere;white-space:pre-wrap}fieldset{border:1px solid #64604b}form label{display:flex;gap:.5rem;align-items:center;min-height:44px}form input{flex:none}form button{min-height:44px;padding:.4rem 1rem;font:inherit;background:#efd6a2;color:#171815;border-radius:.25rem}form :focus-visible{outline:3px solid #ffdf94;outline-offset:2px}
 * {box-sizing:border-box} html {color-scheme:dark} body {margin:0;color:#f5f0e8;background:#171815;font:1rem/1.55 system-ui,sans-serif}
 main,header,nav {max-width:68rem;margin:auto;padding:1rem clamp(1rem,5vw,4rem)}
 header {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #64604b;gap:1rem}
@@ -24,9 +26,6 @@ nav {display:flex;flex-wrap:wrap;gap:.25rem 1rem} nav a,header a,.pager a {displ
 table {width:100%;border-collapse:collapse;table-layout:fixed} td,th {text-align:left;padding:.7rem;overflow-wrap:anywhere;border-bottom:1px solid #55513f} th {color:#efd6a2}
 .pager {display:flex;gap:1.5rem}main {padding-bottom:4rem}@media(max-width:420px){td,th{padding:.45rem}nav {column-gap:.8rem}}
 `;
-function escape(value) {
-  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
 async function overview(db) {
   const row = await db.prepare(`SELECT
     (SELECT count(*) FROM applications WHERE status='pending') AS pending,
@@ -43,16 +42,16 @@ async function records(db, section, url) {
   let body = '<p>No records on this page.</p>';
   if (results.length) {
     body = '<table><thead><tr>'+fields.map(f => '<th scope="col">'+f+'</th>').join('')+'</tr></thead><tbody>'
-      +results.slice(0,25).map(row => '<tr>'+fields.map(f => '<td>'+escape(row[f])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      +results.slice(0,25).map(row => '<tr>'+fields.map(f => '<td>'+(f==='Name' && reviewSections.has(section.path) ? '<a href="?record='+encodeURIComponent(row.id)+'">'+escape(row[f])+'</a>' : escape(row[f]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   }
   const previous = page>1 ? `<a href="?page=${page-1}">Previous page</a>` : '';
   const next = results.length>25 ? `<a href="?page=${page+1}">Next page</a>` : '';
   return body+'<div class="pager">'+previous+next+'</div>';
 }
 
-export async function dashboard(url, db) {
+export async function dashboard(url, db, detail) {
   const section = views.get(url.pathname);
-  const content = section.query ? await records(db,section,url) : await overview(db);
+  const content = detail ?? (section.query ? await records(db,section,url) : await overview(db));
   const nav = sections.map(s => `<a href="${s.path}" ${s===section?'aria-current="page"':''}>${s.title}</a>`).join('');
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${section.title} · Owner portal · Kintsugi Aurelius</title><style>${style}</style>

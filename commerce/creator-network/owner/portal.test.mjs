@@ -22,7 +22,20 @@ const sql = new DatabaseSync(':memory:');
 sql.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
 const db = {prepare(query) {
   const statement = sql.prepare(query);
-  return {first:()=>statement.get(), bind:(...args)=>({all:()=>({results:statement.all(...args)})})};
+  return {first:()=>statement.get(), bind:(...args)=>({
+    first:()=>statement.get(...args), all:()=>({results:statement.all(...args)}),
+    run:()=>({meta:statement.run(...args)})
+  })};
+}, batch(statements) {
+  sql.exec('BEGIN');
+  try {
+    const result = statements.map(statement => statement.run());
+    sql.exec('COMMIT');
+    return result;
+  } catch(error) {
+    sql.exec('ROLLBACK');
+    throw error;
+  }
 }};
 function run(req, overrides={}) {
   return serve(req, {...env,CREATOR_DB:db,...overrides}, ()=>publicKey);
@@ -63,4 +76,70 @@ test('application data is escaped and rows paginate',async()=>{
   assert.match(first,/Next page/);assert.doesNotMatch(first,/<Jane>/);assert.equal(first.match(/&lt;Jane&gt;/g).length,25);
   const second=await (await run(request('/admin/applications?page=2'))).text();
   assert.match(second,/Previous page/);assert.equal(second.match(/&lt;Jane&gt;/g).length,1);
+});
+
+const applicationPath = id => '/admin/applications?record='+id;
+function seed(id, status='pending') {
+  sql.prepare("INSERT INTO applications VALUES (?,?,'Fixture','author','bio','portfolio','sample',1,?,1,1)")
+    .run(id,'test@example.invalid',status);
+}
+async function csrf(path) {
+  const html = await (await run(request(path))).text();
+  return html.match(/name="csrf" value="([a-f0-9]+)"/)[1];
+}
+function post(path, form, {origin=host, token=valid, site='same-origin'}={}) {
+  return run(new Request(host+path,{method:'POST',headers:{
+    Origin:origin,'Sec-Fetch-Site':site,'Cf-Access-Jwt-Assertion':token
+  },body:new URLSearchParams(form)}));
+}
+for (const decision of ['needs_information','approved','declined']) {
+  test('records application decision '+decision+' once',async()=>{
+    const path = applicationPath(decision);
+    seed(decision);
+    const form = {csrf:await csrf(path),decision,confirm:'yes'};
+    const replies = await Promise.all([post(path,form),post(path,form)]);
+    assert.deepEqual(replies.map(r=>r.status).sort(),[303,409]);
+    assert.equal(replies.find(r=>r.status===303).headers.get('Location'),path);
+    assert.equal(sql.prepare('SELECT status FROM applications WHERE id=?').get(decision).status,decision);
+    const audit = sql.prepare('SELECT actor,action FROM audit_events WHERE entity_id=?').all(decision);
+    assert.equal(audit.length,1);
+    assert.equal(audit[0].actor,'test-owner');
+    assert.equal(audit[0].action,'application.'+decision);
+    if (decision==='needs_information') {
+      assert.equal((await post(path,{csrf:await csrf(path),decision:'approved',confirm:'yes'})).status,303);
+    }
+  });
+}
+test('review requires owner, matching session and record, allowed decision, origin and confirmation',async()=>{
+  seed('guard'); seed('other');
+  const path=applicationPath('guard');
+  const form={csrf:await csrf(path),decision:'declined',confirm:'yes'};
+  for (const [body,options,status] of [
+    [form,{origin:'https://elsewhere.invalid'},403],[form,{site:'cross-site'},403],
+    [form,{token:await sign({email:'other@example.invalid'})},403],[form,{token:''},401],
+    [form,{token:await sign({iat:now-10})},409],[{...form,csrf:await csrf(applicationPath('other'))},{},409],
+    [{...form,confirm:''},{},400],[{...form,decision:'suspended'},{},400]
+  ]) assert.equal((await post(path,body,options)).status,status);
+  assert.equal(sql.prepare("SELECT status FROM applications WHERE id='guard'").get().status,'pending');
+  assert.equal(sql.prepare("SELECT count(*) n FROM audit_events WHERE entity_id='guard'").get().n,0);
+});
+test('suspend an active creator without changing the approved application',async()=>{
+  seed('creator-app','approved');
+  sql.prepare("INSERT INTO creators VALUES ('creator','fixture-sub','creator-app','active',1)").run();
+  const path='/admin/creators?record=creator';
+  assert.equal((await post(path,{csrf:await csrf(path),confirm:'yes',decision:'suspended'})).status,303);
+  assert.equal(sql.prepare("SELECT status FROM creators WHERE id='creator'").get().status,'suspended');
+  assert.equal(sql.prepare("SELECT status FROM applications WHERE id='creator-app'").get().status,'approved');
+  assert.equal(sql.prepare("SELECT action FROM audit_events WHERE entity_id='creator'").get().action,'creator.suspended');
+  assert.doesNotMatch(await (await run(request(path))).text(),/<form /);
+});
+test('database failure rolls back audit and status together',async()=>{
+  seed('fail-write');
+  const path=applicationPath('fail-write');
+  sql.exec("CREATE TEMP TRIGGER break_update BEFORE UPDATE ON applications WHEN NEW.id='fail-write' BEGIN SELECT RAISE(ABORT,'fixture failure'); END");
+  const res = await post(path,{csrf:await csrf(path),decision:'declined',confirm:'yes'});
+  assert.equal(res.status,503);
+  assert.equal(sql.prepare("SELECT status FROM applications WHERE id='fail-write'").get().status,'pending');
+  assert.equal(sql.prepare("SELECT count(*) n FROM audit_events WHERE entity_id='fail-write'").get().n,0);
+  sql.exec('DROP TRIGGER break_update');
 });

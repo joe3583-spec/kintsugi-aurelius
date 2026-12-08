@@ -56,7 +56,7 @@ export async function dashboard(url, db, detail) {
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${section.title} · Owner portal · Kintsugi Aurelius</title><style>${style}</style>
 <header><span class="brand">Kintsugi Aurelius</span><a href="/cdn-cgi/access/logout">Sign out</a></header>
-<nav aria-label="Owner portal">${nav}</nav><main><h1>${section.title}</h1>${content}</main></html>`;
+<nav aria-label="Owner portal"><a href="/" target="_blank" rel="noopener noreferrer">View live site</a>${nav}</nav><main><h1>${section.title}</h1>${content}</main></html>`;
 }
 
 export function creatorPage(body) {

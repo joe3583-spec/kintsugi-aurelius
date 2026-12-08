@@ -6,6 +6,8 @@ import {reviewSections, reviewPage, saveDecision} from './review.mjs';
 import {ownerPath, acceptPath, creationForm, revokeForm, ownerAction, readForm, recipientForm, acceptInvitation} from './invitations.mjs';
 import {policyKeys, policyCheck, evaluation} from './invite-policy.mjs';
 
+import {reviewPath,reviewCatalog,reviewSelection,reviewReader,fetchReviewImage} from './comic-review.mjs';
+
 let cachedIssuer;
 let keySet;
 function keys(issuer) {
@@ -60,6 +62,22 @@ export async function serve(request, env, resolveKeys = keys) {
     }
   } catch {
     return response('Access denied.', 403);
+  }
+  if (url.pathname===reviewPath) {
+    if (!['GET','HEAD'].includes(request.method)) return response(null,405,{Allow:'GET, HEAD'});
+    const specific=['episode','page','image'].some(key=>url.searchParams.has(key));
+    const selection=reviewSelection(url.searchParams);
+    if (specific && !selection) return response('Comic page unavailable.',404);
+    try {
+      if (url.searchParams.has('image')) {
+        if (url.searchParams.get('image')!=='1') return response(null,404);
+        const image=await fetchReviewImage(selection,env.CREATOR_DB,request.method);
+        return response(image.body,200,{'Content-Type':'image/jpeg','Content-Length':image.headers.get('Content-Length')});
+      }
+      const html=await dashboard(url,env.CREATOR_DB,specific?reviewReader(selection):reviewCatalog());
+      return response(request.method==='HEAD'?null:html,200,{'Content-Type':'text/html; charset=utf-8',
+        'Content-Security-Policy':headers['Content-Security-Policy']+"; img-src 'self'"});
+    } catch {return response('Comic review is temporarily unavailable.',503);}
   }
   const ownerInvites = url.pathname===ownerPath && inviteReady;
   if (recipient || ownerInvites) {

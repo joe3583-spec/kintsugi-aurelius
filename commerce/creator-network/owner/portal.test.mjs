@@ -235,3 +235,51 @@ test('Access evaluation only admits open invite addresses and publishes public s
   }
   assert.equal((await check('invalid')).status,403);
 });
+
+test('owner reviews each paid edition and only its exact page grant can read the file',async()=>{
+  const {serveFiles}=await import('./comic-files.mjs');
+  const {fetchReviewImage,reviewSelection,filesOrigin}=await import('./comic-review.mjs');
+  const {exportJWK}=await import('jose');
+  const {privateKey:signer,publicKey:verifier}=await generateKeyPair('RS256',{extractable:true});
+  const dbKey=JSON.stringify(await exportJWK(signer));
+  const ownerDb={prepare:()=>({first:async()=>({private_jwk:dbKey})})};
+  const catalog=await run(request('/admin/comics'));
+  const text=await catalog.text();
+  for(const [id,count] of [[3,29],[4,18]]) {
+    assert.match(text,new RegExp('episode='+id));
+    for(let n=1;n<=count;n++){
+      const path='/admin/comics?episode='+id+'&page='+n;
+      const html=await (await run(request(path))).text();
+      assert.ok(html.includes('Page '+n+' of '+count));
+      assert.ok(html.includes('&amp;image=1'));
+      assert.ok(html.includes('rel="next"')===(n<count));
+    }
+    assert.equal((await run(request('/admin/comics?episode='+id+'&page='+(count+1)))).status,404);
+  }
+  for(const token of [null,await sign({email:'reader@example.invalid'}),await sign({aud:'invite-app'})]){
+    for(const suffix of ['','&image=1']){
+      assert.ok([401,403].includes((await run(request('/admin/comics?episode=3'+suffix,token))).status));
+    }
+  }
+  const selection=reviewSelection(new URLSearchParams('episode=4&page=18'));
+  const pageBytes=new Uint8Array([255,216,255,217]);
+  let fileReads=0;
+  let actualGrant;
+  const storage={FILES:{get:async(key,{range})=>{
+    assert.equal(key,selection.book.key);
+    assert.deepEqual([range.offset,range.length],selection.book.pages[17]);
+    fileReads++;
+    return {size:5539187,body:pageBytes};
+  }}};
+  const img=await fetchReviewImage(selection,ownerDb,'GET',async(url,options)=>{
+    actualGrant=options.headers.Authorization;
+    return serveFiles(new Request(url,options),storage,verifier);
+  });
+  assert.equal(img.status,200);
+  assert.match(img.headers.get('Cache-Control'),/no-store/);
+  assert.deepEqual(new Uint8Array(await img.arrayBuffer()),pageBytes);
+  for(const [path,auth] of [['/pages/4/17',actualGrant],['/pages/4/18',''],['/pages/4/18','Bearer '+valid],['/pages/4/19',actualGrant]]){
+    assert.ok([401,403,404].includes((await serveFiles(new Request(filesOrigin+path,{headers:{Authorization:auth}}),storage,verifier)).status));
+  }
+  assert.equal(fileReads,1);
+});

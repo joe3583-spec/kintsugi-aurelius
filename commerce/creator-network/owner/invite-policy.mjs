@@ -5,7 +5,7 @@ const base = '/creator-invite-policy/';
 export const policyKeys = base+'keys';
 export const policyCheck = base+'evaluate';
 
-async function signingKey(db) {
+export async function signingKey(db) {
   const select = () => db.prepare('SELECT private_jwk FROM invite_policy_signing_key WHERE id=1').first();
   let row = await select();
   if (!row) {

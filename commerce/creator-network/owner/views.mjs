@@ -1,6 +1,7 @@
 import {escape, reviewSections} from './review.mjs';
 const sections = [
   {path:'/admin', title:'Overview'},
+  {path:'/admin/comics', title:'Comic review'},
   {path:'/admin/applications', title:'Applications', fields:['Name','Specialty','Status'],
    query:'SELECT a.id, a.name AS Name, c.label AS Specialty, a.status AS Status FROM applications a JOIN categories c ON c.id=a.category_id ORDER BY a.created_at DESC, a.id'},
   {path:'/admin/creators', title:'Creators', fields:['Name','Specialty','Status'],
@@ -24,7 +25,7 @@ nav {display:flex;flex-wrap:wrap;gap:.25rem 1rem} nav a,header a,.pager a {displ
 [aria-current="page"] {color:white;text-decoration-thickness:3px}.cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}
 .card,table {background:#20211e;border:1px solid #55513f}.card {padding:1.2rem}.card strong {display:block;font:2rem Georgia,serif;color:white}
 table {width:100%;border-collapse:collapse;table-layout:fixed} td,th {text-align:left;padding:.7rem;overflow-wrap:anywhere;border-bottom:1px solid #55513f} th {color:#efd6a2}
-.pager {display:flex;gap:1.5rem}main {padding-bottom:4rem}@media(max-width:420px){td,th{padding:.45rem}nav {column-gap:.8rem}}
+.comic-list li a {display:inline-flex;align-items:center;min-height:44px}.comic-art {display:block;width:100%;height:auto;margin:1rem auto}.pager {align-items:center;flex-wrap:wrap;display:flex;gap:1.5rem}main {padding-bottom:4rem}@media(max-width:420px){td,th{padding:.45rem}nav {column-gap:.8rem}}
 `;
 async function overview(db) {
   const row = await db.prepare(`SELECT

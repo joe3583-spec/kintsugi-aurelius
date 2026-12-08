@@ -1,3 +1,4 @@
+import {applyPath,reviewQueue,membership,apply,studio,moderate,publicProfile} from './pilot.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { dashboard, views, records, creatorPage } from './views.mjs';
 
@@ -32,10 +33,20 @@ function response(body, status, extra = {}) {
 
 export async function serve(request, env, resolveKeys = keys) {
   const url = new URL(request.url);
+  const applicant=url.pathname===applyPath;
+  const publicSlug=url.pathname.match(/^\/creators\/([a-z0-9-]{1,110})$/)?.[1];
   const recipient = url.pathname === acceptPath;
   const policy = [policyKeys,policyCheck].includes(url.pathname);
-  if (url.origin !== 'https://kintsugiaurelius.com' || !(views.has(url.pathname) || recipient || policy)) {
+  if (url.origin !== 'https://kintsugiaurelius.com' || !(views.has(url.pathname) || recipient || applicant || publicSlug || policy)) {
     return response('Page unavailable.', 404);
+  }
+  function render(result,title,wrapper=creatorPage) {
+    if (!result.html) return response(request.method==='HEAD'?null:result.body,result.status,result.headers);
+    return response(request.method==='HEAD'?null:wrapper(result.html,result.title||title),200,{'Content-Type':'text/html; charset=utf-8'});
+  }
+  if (publicSlug) {
+    try {return render(await publicProfile(request,env.CREATOR_DB,publicSlug),'Creator profile');}
+    catch {return response('Profile unavailable.',503);}
   }
   if (!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_ISSUER)
       || !env.ACCESS_AUD || !env.OWNER_EMAIL) {
@@ -46,23 +57,40 @@ export async function serve(request, env, resolveKeys = keys) {
   }
   const inviteReady = !!env.INVITE_AUD && env.INVITE_AUD !== env.ACCESS_AUD && Number(env.INVITE_SEAT_BUDGET)>0;
   if (recipient && !inviteReady) return response('Creator invitations are unavailable.',503);
+  if (applicant && (!env.APPLICANT_AUD || [env.INVITE_AUD,env.ACCESS_AUD].includes(env.APPLICANT_AUD))) return response('Creator applications are unavailable.',503);
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   if (!token) return response('Authentication required.', 401);
   let subject,email;
   try {
     const {payload} = await jwtVerify(token, resolveKeys(env.ACCESS_ISSUER), {
-      issuer: env.ACCESS_ISSUER, audience: recipient ? env.INVITE_AUD : env.ACCESS_AUD, algorithms: ['RS256'],
+      issuer: env.ACCESS_ISSUER, audience: recipient ? env.INVITE_AUD : applicant ? env.APPLICANT_AUD : env.ACCESS_AUD, algorithms: ['RS256'],
       requiredClaims: ['exp', 'iat', 'sub', 'email', 'type']
     });
     subject = payload.sub;
     email = typeof payload.email==='string' ? payload.email.toLowerCase() : '';
     if (typeof subject !== 'string' || !subject || payload.type !== 'app' || typeof payload.email !== 'string'
-        || !email || (!recipient && email !== env.OWNER_EMAIL.toLowerCase())) {
+        || !email || (!recipient && !applicant && email !== env.OWNER_EMAIL.toLowerCase())) {
       return response('Access denied.', 403);
     }
   } catch {
     return response('Access denied.', 403);
   }
+  try {
+    if (applicant) return render(await apply(request,env.CREATOR_DB,token,{email,sub:subject}),'Creator application');
+    if (recipient) {
+      const member=await membership(env.CREATOR_DB,subject,email);
+      if (member) {
+        // A repeated invitation POST must not be treated as a new studio request.
+        if (request.method==='POST' && url.searchParams.get('studio')!=='1') return response('Invitation already closed.',409);
+        return render(await studio(request,env.CREATOR_DB,token,member),'Creator account');
+      }
+    }
+    if (url.pathname===reviewQueue) {
+      const result=await moderate(request,env.CREATOR_DB,token,subject);
+      if (result.html) result.html=await dashboard(url,env.CREATOR_DB,result.html);
+      return render(result,'Profiles and work',html=>html);
+    }
+  } catch {return response('Creator service temporarily unavailable.',503);}
   if (url.pathname===reviewPath) {
     if (!['GET','HEAD'].includes(request.method)) return response(null,405,{Allow:'GET, HEAD'});
     const specific=['episode','page','image'].some(key=>url.searchParams.has(key));

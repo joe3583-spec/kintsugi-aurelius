@@ -20,6 +20,7 @@ function request(path='/admin', token=valid, method='GET', origin=host) {
 }
 const sql = new DatabaseSync(':memory:');
 sql.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
+sql.exec(readFileSync(new URL('../migrations/002-pilot.sql',import.meta.url),'utf8'));
 const db = {prepare(query) {
   const statement = sql.prepare(query);
   return {first:()=>statement.get(), bind:(...args)=>({
@@ -168,7 +169,7 @@ async function makeInvite(email) {
   const code=html.match(/<code>([\w-]{43})<\/code>/)[1];
   return {id:fields.id,code,fields,email};
 }
-const profile={name:'Example Composer',category:'music',bio:'Original work.',portfolio:'https://example.invalid/portfolio',sample:'https://example.invalid/sample',rights:'yes'};
+const profile={experience:'Professional',goals:'Develop my next creative project.',name:'Example Composer',category:'music',bio:'Original work.',portfolio:'https://example.invalid/portfolio',sample:'https://example.invalid/sample',rights:'yes'};
 const creatorToken=email=>sign({aud:inviteConfig.INVITE_AUD,email,sub:'creator-'+email});
 test('invite is single-use, hashed at rest, email-bound, and commits membership and audit together',async()=>{
   const inv=await makeInvite('new@example.invalid');
@@ -287,4 +288,80 @@ test('owner reviews each paid edition and only its exact page grant can read the
     status:302,headers:{Location:'https://example.invalid/'}
   })),/Page unavailable/);
   assert.equal(fileReads,1);
+});
+
+const applyConfig={...inviteConfig,APPLICANT_AUD:'pilot-application'};
+test('pilot application, information request, approval, account and profile publication',async()=>{
+  for(const [i,level] of ['Aspiring','Emerging','Established','Professional'].entries()){
+    const email='pilot-'+i+'@example.invalid',sub='test-'+i;
+    const applicant=await sign({email,sub,aud:applyConfig.APPLICANT_AUD});
+    const account=await sign({email,sub,aud:inviteConfig.INVITE_AUD});
+    const app='/creator-apply';
+    const get=(path,token)=>run(request(path,token),applyConfig);
+    const put=(path,data,token)=>invitePost(path,data,token,host,applyConfig);
+    const fields=async(path,t,operation)=>{
+      const page=await get(path,t); assert.equal(page.status,200);
+      const html=await page.text();
+      const form=html.split('<form ').find(x=>x.includes('value="'+operation+'"'));
+      assert.ok(form,'missing form '+operation);
+      return Object.fromEntries([...form.split('</form>')[0].matchAll(/type="hidden" name="([^"]+)" value="([^"]*)"/g)].map(m=>[m[1],m[2]]));
+    };
+    assert.equal((await get(app,null)).status,401);
+    assert.equal((await get(app,valid)).status,403);
+    const data={...await fields(app,applicant,'apply'),...profile,experience:level};
+    if(i<2){delete data.portfolio;delete data.sample;if(i===0)data.no_portfolio='yes';}
+    for(const invalid of [{experience:'Other'},{goals:'   '},{sample:'file:///work'}])
+      assert.equal((await put(app,{...data,...invalid},applicant)).status,400);
+    assert.equal((await put(app,data,applicant)).status,303);
+    assert.equal((await get(inviteRecipient,account)).status,403);
+    const detail=applicationPath(data.id);
+    const html=await (await get(detail,valid)).text();
+    assert.ok(html.includes(level));assert.ok(html.includes(['No portfolio yet','Not supplied','Provided','Provided'][i]));
+    const decision=async act=>put(detail,{csrf:await csrf(detail),decision:act,confirm:'yes',note:'What will you create first?'},valid);
+    if(i===1){assert.equal((await decision('declined')).status,303);assert.match(await (await get(app,applicant)).text(),/declined/);continue;}
+    if(i===0){
+      assert.equal((await decision('needs_information')).status,303);
+      assert.match(await (await get(app,applicant)).text(),/What will you create first/);
+      assert.equal((await put(app,{...data,...await fields(app,applicant,'revise'),goals:'Write a pilot'},applicant)).status,303);
+    }
+    assert.equal((await decision('approved')).status,303);
+    assert.equal((await put(app,await fields(app,applicant,'activate'),applicant)).status,303);
+    const profileForm=await fields(inviteRecipient,account,'profile');
+    const studio='/creator-invite?studio=1';
+    const path=(await (await get(inviteRecipient,account)).text()).match(/https:\/\/kintsugiaurelius\.com(\/creators\/[\w-]+)/)[1];
+    assert.equal((await get(path,null)).status,404);
+    assert.equal((await put(studio,{...profileForm,title:'Pen Name',body:'Private draft',mode:'draft'},account)).status,303);
+    assert.equal((await get(path,null)).status,404);
+    const revision=await fields(inviteRecipient,account,'profile');
+    assert.equal((await put(studio,{...revision,title:'Pen Name',body:'Approved biography',mode:'submit'},account)).status,303);
+    assert.equal((await get(path,null)).status,404);
+    const work=await fields(inviteRecipient,account,'work');
+    assert.equal((await put(studio,{...work,title:'First chapter',body:'Private manuscript.',mode:'submit',rights:'yes'},account)).status,303);
+    const queue='/admin/creator-reviews';
+    assert.equal((await get(queue,account)).status,403);
+    for(const rev of [revision,work]){
+      const record=queue+'?record='+rev.id;
+      assert.equal((await put(record,{...await fields(record,valid,'moderate'),decision:'approved'},valid)).status,303);
+    }
+    assert.match(await (await get(path,null)).text(),/Approved biography/);
+    assert.doesNotMatch(await (await get(path,null)).text(),/Private manuscript/);
+    const newer=await fields(inviteRecipient,account,'profile');
+    assert.equal((await put(studio,{...newer,title:'Changed',body:'Unapproved revision',mode:'submit'},account)).status,303);
+    assert.doesNotMatch(await (await get(path,null)).text(),/Unapproved revision/);
+    const creator=sql.prepare('SELECT id FROM creators WHERE identity_subject=?').get(sub);
+    const member='/admin/creators?record='+creator.id;
+    assert.equal((await put(member,{csrf:await csrf(member),decision:'suspended',confirm:'yes'},valid)).status,303);
+    assert.equal((await get(path,null)).status,404);assert.equal((await get(inviteRecipient,account)).status,403);
+  }
+});
+
+test('personal invitation accepts an aspiring artist with neither optional link',async()=>{
+  const invite=await makeInvite('invited-beginner@example.invalid');
+  const token=await creatorToken(invite.email);
+  const f={...await inviteFields(inviteRecipient,token),...profile,experience:'Aspiring',portfolio:'',sample:'',no_portfolio:'yes',code:invite.code};
+  const html=await (await readInvite(inviteRecipient,token)).text();
+  for(const name of ['portfolio','sample']) assert.doesNotMatch(html.match(new RegExp('<input name="'+name+'"[^>]*>'))[0],/required/);
+  assert.equal((await invitePost(inviteRecipient,{...f,goals:''},token)).status,400);
+  assert.equal((await invitePost(inviteRecipient,f,token)).status,200);
+  assert.match(await (await readInvite(inviteRecipient,token)).text(),/Your personal link/);
 });

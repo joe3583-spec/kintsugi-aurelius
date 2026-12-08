@@ -1,13 +1,15 @@
+import {detailsColumns} from './application.mjs';
 import {escape, reviewSections} from './review.mjs';
 const sections = [
   {path:'/admin', title:'Overview'},
   {path:'/admin/comics', title:'Comic review'},
-  {path:'/admin/applications', title:'Applications', fields:['Name','Specialty','Status'],
-   query:'SELECT a.id, a.name AS Name, c.label AS Specialty, a.status AS Status FROM applications a JOIN categories c ON c.id=a.category_id ORDER BY a.created_at DESC, a.id'},
+  {path:'/admin/applications', title:'Applications', fields:['Name','Experience','Portfolio status','Status'],
+   query:`SELECT a.id,a.name AS Name,${detailsColumns},a.status AS Status FROM applications a LEFT JOIN application_details d ON d.application_id=a.id ORDER BY a.created_at DESC,a.id`},
   {path:'/admin/creators', title:'Creators', fields:['Name','Specialty','Status'],
    query:'SELECT c.id, a.name AS Name, k.label AS Specialty, c.status AS Status FROM creators c JOIN applications a ON a.id=c.application_id JOIN categories k ON k.id=a.category_id ORDER BY c.created_at DESC, c.id'},
   {path:'/admin/invitations', title:'Invitations', fields:['Email','Status'],
    query:"SELECT id,email AS Email, CASE WHEN revoked_at IS NOT NULL THEN 'Revoked' WHEN redeemed_at IS NOT NULL THEN 'Redeemed' WHEN expires_at <= unixepoch() THEN 'Expired' ELSE 'Open' END AS Status FROM invitations ORDER BY expires_at DESC, id"},
+  {path:'/admin/creator-reviews', title:'Profiles and work'},
   {path:'/admin/activity', title:'Activity', fields:['Event','Record','Time (UTC)'],
    query:"SELECT action AS Event, entity_id AS Record, strftime('%Y-%m-%d %H:%M', created_at,'unixepoch') AS [Time (UTC)] FROM audit_events ORDER BY created_at DESC, id"}
 ];
@@ -15,7 +17,7 @@ export const views = new Map(sections.map(section => [section.path,section]));
 views.set('/admin/', sections[0]);
 
 const style = `
-code{overflow-wrap:anywhere}form label{flex-wrap:wrap}form input:not([type=checkbox]):not([type=radio]),form select,form textarea{max-width:100%;padding:.5rem;font:inherit}dt,legend{color:#efd6a2;font-weight:600}dd{margin:0 0 .8rem;overflow-wrap:anywhere;white-space:pre-wrap}fieldset{border:1px solid #64604b}form label{display:flex;gap:.5rem;align-items:center;min-height:44px}form input{flex:none}form button{min-height:44px;padding:.4rem 1rem;font:inherit;background:#efd6a2;color:#171815;border-radius:.25rem}form :focus-visible{outline:3px solid #ffdf94;outline-offset:2px}
+code,main a{overflow-wrap:anywhere}form label{flex-wrap:wrap}form input:not([type=checkbox]):not([type=radio]),form select,form textarea{max-width:100%;padding:.5rem;font:inherit}dt,legend{color:#efd6a2;font-weight:600}dd{margin:0 0 .8rem;overflow-wrap:anywhere;white-space:pre-wrap}fieldset{border:1px solid #64604b}form label{display:flex;gap:.5rem;align-items:center;min-height:44px}form input{flex:none}form button{min-height:44px;padding:.4rem 1rem;font:inherit;background:#efd6a2;color:#171815;border-radius:.25rem}form :focus-visible{outline:3px solid #ffdf94;outline-offset:2px}
 * {box-sizing:border-box} html {color-scheme:dark} body {margin:0;color:#f5f0e8;background:#171815;font:1rem/1.55 system-ui,sans-serif}
 main,header,nav {max-width:68rem;margin:auto;padding:1rem clamp(1rem,5vw,4rem)}
 header {display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #64604b;gap:1rem}
@@ -62,8 +64,8 @@ export async function dashboard(url, db, detail) {
 <nav aria-label="Owner portal"><a href="/" target="_blank" rel="noopener noreferrer">View live site</a>${nav}</nav><main><h1>${section.title}</h1>${content}</main></html>`;
 }
 
-export function creatorPage(body) {
+export function creatorPage(body,title='Creator invitation') {
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Creator invitation · Kintsugi Aurelius</title><style>${style}</style>
-    <header><span class="brand">Kintsugi Aurelius</span></header><main><h1>Creator invitation</h1>${body}</main></html>`;
+    <title>${escape(title)} · Kintsugi Aurelius</title><style>${style}</style>
+    <header><span class="brand">Kintsugi Aurelius</span></header><main><h1>${escape(title)}</h1>${body}</main></html>`;
 }

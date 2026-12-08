@@ -74,9 +74,10 @@ export async function serve(request, env, resolveKeys = keys) {
         const image=await fetchReviewImage(selection,env.CREATOR_DB,request.method);
         return response(image.body,200,{'Content-Type':'image/jpeg','Content-Length':image.headers.get('Content-Length')});
       }
-      const html=await dashboard(url,env.CREATOR_DB,specific?reviewReader(selection):reviewCatalog());
+      const nonce=specific?crypto.randomUUID():null;
+      const html=await dashboard(url,env.CREATOR_DB,specific?reviewReader(selection,nonce):reviewCatalog());
       return response(request.method==='HEAD'?null:html,200,{'Content-Type':'text/html; charset=utf-8',
-        'Content-Security-Policy':headers['Content-Security-Policy']+"; img-src 'self'"});
+        'Content-Security-Policy':headers['Content-Security-Policy']+"; img-src 'self'"+(nonce?`; script-src 'nonce-${nonce}'`:'')});
     } catch {return response('Comic review is temporarily unavailable.',503);}
   }
   const ownerInvites = url.pathname===ownerPath && inviteReady;

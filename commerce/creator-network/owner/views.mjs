@@ -25,6 +25,8 @@ nav {display:flex;flex-wrap:wrap;gap:.25rem 1rem} nav a,header a,.pager a {displ
 [aria-current="page"] {color:white;text-decoration-thickness:3px}.cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem}
 .card,table {background:#20211e;border:1px solid #55513f}.card {padding:1.2rem}.card strong {display:block;font:2rem Georgia,serif;color:white}
 table {width:100%;border-collapse:collapse;table-layout:fixed} td,th {text-align:left;padding:.7rem;overflow-wrap:anywhere;border-bottom:1px solid #55513f} th {color:#efd6a2}
+.comic-controls {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;max-width:34rem;margin:auto;background:#171815;font-variant-numeric:tabular-nums}
+.comic-controls:first-child {position:sticky;top:0;z-index:1}.comic-controls a {display:flex;align-items:center;min-height:44px}.comic-controls a:last-child {justify-content:flex-end}.comic-controls [aria-disabled] {color:#a4a296}.comic-controls [data-counter] {text-align:center}
 .comic-list li a {display:inline-flex;align-items:center;min-height:44px}.comic-art {display:block;width:100%;height:auto;margin:1rem auto}.pager {align-items:center;flex-wrap:wrap;display:flex;gap:1.5rem}main {padding-bottom:4rem}@media(max-width:420px){td,th{padding:.45rem}nav {column-gap:.8rem}}
 `;
 async function overview(db) {

@@ -252,7 +252,8 @@ test('owner reviews each paid edition and only its exact page grant can read the
       const html=await (await run(request(path))).text();
       assert.ok(html.includes('Page '+n+' of '+count));
       assert.ok(html.includes('&amp;image=1'));
-      assert.ok(html.includes('rel="next"')===(n<count));
+      assert.ok(html.includes('data-step="1" href=')===(n<count));
+      assert.ok(html.includes('data-step="-1" href=')===(n>1));
     }
     assert.equal((await run(request('/admin/comics?episode='+id+'&page='+(count+1)))).status,404);
   }

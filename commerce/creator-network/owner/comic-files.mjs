@@ -6,7 +6,7 @@ const publicKeys=createRemoteJWKSet(new URL('/creator-invite-policy/keys',publis
 const privacy={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'};
 export async function serveFiles(request,env,keys=publicKeys) {
   const {pathname,origin}=new URL(request.url);
-  const match=/^\/pages\/([34])\/([1-9]\d{0,2})$/.exec(pathname);
+  const match=/^\/pages\/([1-9]\d*)\/([1-9]\d{0,2})$/.exec(pathname);
   const edition=editions.get(match?.[1]);
   const range=edition?.pages[Number(match?.[2])-1];
   const empty=status=>new Response(null,{status,headers:privacy});

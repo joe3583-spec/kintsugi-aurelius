@@ -245,7 +245,7 @@ test('owner reviews each paid edition and only its exact page grant can read the
   const ownerDb={prepare:()=>({first:async()=>({private_jwk:dbKey})})};
   const catalog=await run(request('/admin/comics'));
   const text=await catalog.text();
-  for(const [id,count] of [[3,29],[4,18]]) {
+  for(const [id,count] of [[3,29],[4,18],[5,29],[6,29]]) {
     assert.match(text,new RegExp('episode='+id));
     for(let n=1;n<=count;n++){
       const path='/admin/comics?episode='+id+'&page='+n;

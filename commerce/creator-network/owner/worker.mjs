@@ -1,4 +1,5 @@
-import {applyPath,reviewQueue,membership,apply,studio,moderate,publicProfile} from './pilot.mjs';
+import {directoryPath,publicCreator,publicCreatorPage} from './directory.mjs';
+import {applyPath,reviewQueue,membership,apply,studio,moderate} from './pilot.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { dashboard, views, records, creatorPage } from './views.mjs';
 
@@ -35,17 +36,19 @@ export async function serve(request, env, resolveKeys = keys) {
   const url = new URL(request.url);
   const applicant=url.pathname===applyPath;
   const publicSlug=url.pathname.match(/^\/creators\/([a-z0-9-]{1,110})$/)?.[1];
+  const publicPage=url.pathname===directoryPath || Boolean(publicSlug);
   const recipient = url.pathname === acceptPath;
   const policy = [policyKeys,policyCheck].includes(url.pathname);
-  if (url.origin !== 'https://kintsugiaurelius.com' || !(views.has(url.pathname) || recipient || applicant || publicSlug || policy)) {
+  if (url.origin !== 'https://kintsugiaurelius.com' || !(views.has(url.pathname) || recipient || applicant || publicPage || policy)) {
     return response('Page unavailable.', 404);
   }
-  function render(result,title,wrapper=creatorPage) {
+  function render(result,title,wrapper=creatorPage,extra={}) {
     if (!result.html) return response(request.method==='HEAD'?null:result.body,result.status,result.headers);
-    return response(request.method==='HEAD'?null:wrapper(result.html,result.title||title),200,{'Content-Type':'text/html; charset=utf-8'});
+    return response(request.method==='HEAD'?null:wrapper(result.html,result.title||title),200,{'Content-Type':'text/html; charset=utf-8',...extra});
   }
-  if (publicSlug) {
-    try {return render(await publicProfile(request,env.CREATOR_DB,publicSlug),'Creator profile');}
+  if (publicPage) {
+    try {return render(await publicCreator(request,env.CREATOR_DB,publicSlug),'Creators',publicCreatorPage,
+      {'Content-Security-Policy':headers['Content-Security-Policy']+"; img-src 'self'"});}
     catch {return response('Profile unavailable.',503);}
   }
   if (!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_ISSUER)

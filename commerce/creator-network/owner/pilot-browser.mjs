@@ -57,6 +57,13 @@ try {
   role='owner';await go('/admin/creator-reviews');for(const name of ['Pilot Artist','Original composition']){await page.getByRole('link',{name}).click();await button('Approve');}
   role='public';assert.equal((await go(new URL(link).pathname)).status(),200);await page.getByText('My public pilot biography.').waitFor();await fits();
   assert.ok(!(await page.locator('body').innerText()).includes('Original work for review.'));
+  await go('/creators/');await fits();
+  if(mobile) await page.getByText('Menu',{exact:true}).click();
+  const menu=page.getByRole('navigation',{name:mobile?'Mobile navigation':'Main navigation',exact:true});
+  assert.equal(await menu.getByRole('link',{name:'Creators',exact:true}).getAttribute('href'),'/creators/');
+  if(mobile) await page.getByText('Menu',{exact:true}).click();
+  await page.getByRole('link',{name:'View profile for Pilot Artist'}).click();
+  await page.getByText('My public pilot biography.').waitFor();
   console.log(mobile?'PASS mobile Chromium (Pixel 7 emulation), no portfolio':'PASS desktop Chromium, with portfolio');await ctx.close();server.close();sql.close();
  }
 }finally{await browser.close();}

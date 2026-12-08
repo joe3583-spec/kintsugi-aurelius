@@ -89,7 +89,7 @@ export async function studio(request,db,assertion,member) {
     const {results}=await db.prepare('SELECT kind,title,status FROM creator_reviews WHERE creator_id=? ORDER BY rowid DESC LIMIT 30').bind(cid).all();
     const latest=await db.prepare("SELECT title,body FROM creator_reviews WHERE creator_id=? AND kind='profile' ORDER BY rowid DESC LIMIT 1").bind(cid).first();
     const link='https://kintsugiaurelius.com/creators/'+encodeURIComponent(member.slug);
-    const profile=`<h2>Your profile</h2><p>Your personal link opens to visitors after owner approval.</p><p><a href="${link}">${link}</a></p>
+    const profile=`<h2>Your profile</h2><p>After owner approval, your profile appears in the Creators directory and at your personal link.</p><p><a href="${link}">${link}</a></p>
       <form method="post" action="${home}">${await formFields(assertion,'profile',crypto.randomUUID())}
       <label>Display name <input name="title" maxlength="150" value="${escape(latest?.title||member.name)}" required></label>
       <label>Public biography <textarea name="body" maxlength="2000" required>${escape(latest?.body||member.bio)}</textarea></label>
@@ -123,7 +123,7 @@ export async function moderate(request,db,assertion,subject) {
   if (!row) return error(404,'Submission unavailable.');
   if (get(request)) return {html:`<h2>${escape(row.title)}</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">${escape(row.body)}</p>
     <form method="post">${await formFields(assertion,'moderate',id)}
-    <p>${row.kind==='profile'?'Approving makes this profile revision visible at the personal link.':'This submission remains private after review.'}</p>
+    <p>${row.kind==='profile'?'Approving publishes this revision in the Creators directory and at the personal link.':'This submission remains private after review.'}</p>
     <button name="decision" value="approved">Approve</button> <button name="decision" value="declined">Decline</button></form>`};
   if (request.method!=='POST') return error(405,'Method unavailable.');
   const check=await verifiedForm(request,assertion); if (!check.form) return check;
@@ -138,10 +138,3 @@ export async function moderate(request,db,assertion,subject) {
   return accepted.meta.changes?redirect(reviewQueue):error(409,'This submission has already been reviewed.');
 }
 
-export async function publicProfile(request,db,slug) {
-  if (!get(request)) return error(405,'Method unavailable.');
-  const row=await db.prepare(`SELECT r.title,r.body FROM creator_profiles p JOIN creators c ON c.id=p.creator_id
-    JOIN creator_reviews r ON r.creator_id=c.id WHERE p.slug=? AND c.status='active' AND r.kind='profile' AND r.status='approved'
-    ORDER BY r.rowid DESC LIMIT 1`).bind(slug).first();
-  return row?{title:row.title,html:`<p style="white-space:pre-wrap;overflow-wrap:anywhere">${escape(row.body)}</p>`}:error(404,'Profile unavailable.');
-}

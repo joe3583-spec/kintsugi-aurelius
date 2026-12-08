@@ -338,6 +338,8 @@ test('pilot application, information request, approval, account and profile publ
     const revision=await fields(inviteRecipient,account,'profile');
     assert.equal((await put(studio,{...revision,title:'Pen Name',body:'Approved biography',mode:'submit'},account)).status,303);
     assert.equal((await get(path,null)).status,404);
+    const directory=async()=>(await get('/creators/',null)).text();
+    assert.ok(!(await directory()).includes(path));
     const work=await fields(inviteRecipient,account,'work');
     assert.equal((await put(studio,{...work,title:'First chapter',body:'Private manuscript.',mode:'submit',rights:'yes'},account)).status,303);
     const queue='/admin/creator-reviews';
@@ -346,14 +348,19 @@ test('pilot application, information request, approval, account and profile publ
       const record=queue+'?record='+rev.id;
       assert.equal((await put(record,{...await fields(record,valid,'moderate'),decision:'approved'},valid)).status,303);
     }
+    assert.ok((await directory()).includes(path));
+    assert.match(await directory(),/Approved biography/);
+    assert.doesNotMatch(await directory(),/Private manuscript/);
     assert.match(await (await get(path,null)).text(),/Approved biography/);
     assert.doesNotMatch(await (await get(path,null)).text(),/Private manuscript/);
     const newer=await fields(inviteRecipient,account,'profile');
     assert.equal((await put(studio,{...newer,title:'Changed',body:'Unapproved revision',mode:'submit'},account)).status,303);
     assert.doesNotMatch(await (await get(path,null)).text(),/Unapproved revision/);
+    assert.doesNotMatch(await directory(),/Unapproved revision/);
     const creator=sql.prepare('SELECT id FROM creators WHERE identity_subject=?').get(sub);
     const member='/admin/creators?record='+creator.id;
     assert.equal((await put(member,{csrf:await csrf(member),decision:'suspended',confirm:'yes'},valid)).status,303);
+    assert.ok(!(await directory()).includes(path));
     assert.equal((await get(path,null)).status,404);assert.equal((await get(inviteRecipient,account)).status,403);
   }
 });
@@ -366,5 +373,5 @@ test('personal invitation accepts an aspiring artist with neither optional link'
   for(const name of ['portfolio','sample']) assert.doesNotMatch(html.match(new RegExp('<input name="'+name+'"[^>]*>'))[0],/required/);
   assert.equal((await invitePost(inviteRecipient,{...f,goals:''},token)).status,400);
   assert.equal((await invitePost(inviteRecipient,f,token)).status,200);
-  assert.match(await (await readInvite(inviteRecipient,token)).text(),/Your personal link/);
+  assert.match(await (await readInvite(inviteRecipient,token)).text(),/your personal link/);
 });

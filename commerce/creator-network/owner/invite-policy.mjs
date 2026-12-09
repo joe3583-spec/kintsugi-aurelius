@@ -34,8 +34,8 @@ export async function evaluation(request,path,env,keys) {
   const {payload}=await jwtVerify(token,keys(env.ACCESS_ISSUER),{algorithms:['RS256'],requiredClaims:['exp','nonce','identity']});
   if (typeof payload.identity?.email!=='string'||!payload.nonce||typeof payload.nonce!=='string'||payload.nonce.length>512)
     return new Response(null,{status:403});
-  const row=await db.prepare('SELECT 1 AS eligible FROM invitations WHERE email=? AND '+openInvite+' LIMIT 1')
-    .bind(payload.identity.email.toLowerCase()).first();
+  const row=await db.prepare(`SELECT 1 AS eligible FROM invitations WHERE email=? AND ${openInvite} UNION ALL SELECT 1 FROM creators c JOIN applications a ON a.id=c.application_id WHERE c.status='active' AND lower(a.email)=? LIMIT 1`)
+    .bind(payload.identity.email.toLowerCase(),payload.identity.email.toLowerCase()).first();
   const jwk=await signingKey(db);
   const kid=await calculateJwkThumbprint(jwk);
   const answer=await new SignJWT({success:Boolean(row),nonce:payload.nonce}).setProtectedHeader({alg:'RS256',kid})

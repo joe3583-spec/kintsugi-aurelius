@@ -1,3 +1,6 @@
+import {escape} from './html.mjs';
+export {escape} from './html.mjs';
+import {detailsColumns} from './application.mjs';
 const actions = {
   pending: [['approved','Approve application'], ['needs_information','Flag for more information'], ['declined','Decline application']],
   needs_information: [['approved','Approve application'], ['declined','Decline application']],
@@ -8,10 +11,10 @@ export const reviewSections = new Map([
   ['/admin/applications', {
     table:'applications',
     query:`SELECT a.id, a.status, a.updated_at AS revision, a.name AS Name, a.email AS Email,
-      c.label AS Specialty, a.bio AS Biography, a.portfolio AS Portfolio, a.sample_reference AS Sample,
+      c.label AS Specialty, ${detailsColumns}, COALESCE(d.goals,'Unspecified') AS Goals, a.bio AS Biography, a.portfolio AS Portfolio, a.sample_reference AS Sample,
       CASE WHEN a.rights_declared=1 THEN 'Yes' ELSE 'No' END AS [Rights declared]
-      FROM applications a JOIN categories c ON c.id=a.category_id WHERE a.id=?`,
-    fields:['Name','Email','Specialty','Biography','Portfolio','Sample','Rights declared']
+      FROM applications a JOIN categories c ON c.id=a.category_id LEFT JOIN application_details d ON d.application_id=a.id WHERE a.id=?`,
+    fields:['Name','Email','Specialty','Biography','Experience','Goals','Portfolio status','Portfolio','Sample','Rights declared']
   }],
   ['/admin/creators', {
     table:'creators',
@@ -21,10 +24,6 @@ export const reviewSections = new Map([
     fields:['Name','Email','Specialty']
   }]
 ]);
-
-export function escape(value) {
-  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-}
 
 function choices(section, status) {
   if (section.table === 'creators') return status === 'active' ? actions.active : [];
@@ -37,6 +36,10 @@ async function formToken(assertion, path, row) {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
 }
 
+function applicationNote(section,row) {
+  return section.table==='applications' && row.status==='pending' ? '<label>Information requested (if applicable)<textarea name="note" maxlength="1000"></textarea></label>' : '';
+}
+
 export async function reviewPage(section, path, row, assertion) {
   const detail = [...section.fields,'Status'].map(field =>
     '<dt>'+field+'</dt><dd>'+escape(field === 'Status' ? row.status : row[field])+'</dd>').join('');
@@ -47,6 +50,7 @@ export async function reviewPage(section, path, row, assertion) {
       '<label><input required type="radio" name="decision" value="'+value+'"> '+label+'</label>').join('');
     form = `<form method="post"><input type="hidden" name="csrf" value="${await formToken(assertion,path,row)}">
       <fieldset><legend>Owner decision</legend>${options}</fieldset>
+      ${applicationNote(section,row)}
       <label><input required type="checkbox" name="confirm" value="yes"> I confirm this decision for ${escape(row.Name)}.</label>
       <button type="submit">Save decision</button></form>`;
   }
@@ -63,7 +67,7 @@ export async function saveDecision(request, db, section, path, row, assertion, s
     return {status:415, body:'Use the review form.'};
   }
   const text = await request.text();
-  if (text.length > 512) return {status:413, body:'Review form is too large.'};
+  if (text.length > 16384) return {status:413, body:'Review form is too large.'};
   const form = new URLSearchParams(text);
   if (form.get('csrf') !== await formToken(assertion,path,row)) {
     return {status:409, body:'This review has changed or expired. Reopen the record before deciding.'};
@@ -81,7 +85,14 @@ export async function saveDecision(request, db, section, path, row, assertion, s
     .bind(crypto.randomUUID(),subject,(application ? 'application.' : 'creator.')+decision,...expected);
   const update = db.prepare('UPDATE '+section.table+' SET status=?'+
     (application ? ',updated_at=MAX(unixepoch(),updated_at+1)' : '')+condition).bind(decision,...expected);
-  const [,result] = await db.batch([audit,update]);
+  const writes=[audit,update];
+  if (decision==='needs_information') {
+    const note=(form.get('note')||'').trim();
+    if (note.length>1000) return {status:400,body:'Shorten the request to 1000 characters.'};
+    writes.push(db.prepare(`INSERT INTO application_feedback SELECT ?,? WHERE changes()=1
+      ON CONFLICT(application_id) DO UPDATE SET note=excluded.note`).bind(row.id,note));
+  }
+  const [,result] = await db.batch(writes);
   if (result.meta.changes !== 1) return {status:409, body:'Another review changed this record. Reopen it to continue.'};
   return {status:303, body:null, headers:{Location:path+'?record='+encodeURIComponent(row.id)}};
 }

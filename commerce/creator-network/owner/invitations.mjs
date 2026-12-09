@@ -1,4 +1,5 @@
 import {base64url} from 'jose';
+import {applicationFields,applicationData,detailInsert,profileSlug} from './application.mjs';
 import {escape} from './review.mjs';
 
 export const ownerPath = '/admin/invitations';
@@ -15,9 +16,9 @@ const audit = (db,actor,action,id,condition,...bindings) => db.prepare(
 async function hash(value) {
   return base64url.encode(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))));
 }
-const csrf = (assertion,action,id) => hash(JSON.stringify(['ka-invitation',assertion,action,id]));
+export const csrf = (assertion,action,id) => hash(JSON.stringify(['ka-invitation',assertion,action,id]));
 
-async function formFields(assertion, action, id) {
+export async function formFields(assertion, action, id) {
   return hidden('operation',action)+hidden('id',id)+hidden('csrf',await csrf(assertion,action,id));
 }
 
@@ -98,21 +99,12 @@ export async function ownerAction(form,db,assertion,subject,budget) {
 export async function recipientForm(db, assertion, email) {
   const eligible=await db.prepare('SELECT id FROM invitations WHERE email=? AND '+openInvite).bind(email).first();
   if (!eligible) return invalid(403,'There is no open invitation for this address.');
-  const {results}=await db.prepare('SELECT id,label FROM categories WHERE active=1 ORDER BY label').bind().all();
+
   return {html:`<p>Signed in as ${escape(email)}.</p><form method="post" action="${acceptPath}">
     ${await formFields(assertion,'accept',eligible.id)}
     <label>Invitation code <input name="code" required maxlength="43" autocomplete="off" spellcheck="false"></label>
-    <label>Creator name <input name="name" maxlength="150" required></label>
-    <label>Creative specialty <select name="category" required><option value="">Choose a specialty</option>${results.map(r=>`<option value="${escape(r.id)}">${escape(r.label)}</option>`).join('')}</select></label>
-    <label>Biography <textarea name="bio" maxlength="2000" required></textarea></label>
-    <label>Portfolio URL <input name="portfolio" type="url" required maxlength="1000"></label>
-    <label>Sample work URL <input name="sample" type="url" required maxlength="1000"></label>
-    <label><input type="checkbox" name="rights" value="yes" required> I own the rights to the work I submit or have permission to submit it.</label>
+    ${await applicationFields(db)}
     <button>Accept invitation</button></form>`};
-}
-
-function webLink(text) {
-  try {return ['https:','http:'].includes(new URL(text).protocol);} catch {return false;}
 }
 
 export async function acceptInvitation(form, db, assertion, identity) {
@@ -120,9 +112,9 @@ export async function acceptInvitation(form, db, assertion, identity) {
   if (!uuid.test(id) || form.get('operation')!=='accept' || form.get('csrf')!==await csrf(assertion,'accept',id))
     return invalid(403,'Reopen your invitation.');
   if (!/^[\w-]{43}$/.test(code)) return invalid(400,'Enter the full invitation code.');
-  const [name,category,bio,portfolio,sample]=['name','category','bio','portfolio','sample'].map(k=>(form.get(k)||'').trim());
-  if (!name||name.length>150||!bio||bio.length>2000||!category||!webLink(portfolio)||!webLink(sample)||
-      portfolio.length>1000||sample.length>1000||form.get('rights')!=='yes') return invalid(400,'Complete the creator details and rights declaration.');
+  const details=applicationData(form);
+  if (!details) return invalid(400,'Check your creator details, optional links and rights declaration.');
+  const {name,category,bio,portfolio,sample}=details;
   const operation=crypto.randomUUID(), application=crypto.randomUUID(), creator=crypto.randomUUID();
   // The unique audit ID marks this transaction. A stale or repeated POST matches none of the later writes.
   const marker='EXISTS(SELECT 1 FROM audit_events WHERE id=?)';
@@ -138,12 +130,14 @@ export async function acceptInvitation(form, db, assertion, identity) {
       SELECT ?,?,?,?,?,?,?,1,'approved',unixepoch(),unixepoch() WHERE ${marker}
       AND NOT EXISTS(SELECT 1 FROM applications WHERE lower(email)=?)`)
       .bind(application,identity.email,name,category,bio,portfolio,sample,operation,identity.email),
+    detailInsert(db,application,details),
     db.prepare(`UPDATE invitations SET redeemed_at=unixepoch(),application_id=(
       SELECT id FROM applications WHERE lower(email)=? AND status='approved' ORDER BY created_at,id LIMIT 1
       ) WHERE id=? AND ${marker}`).bind(identity.email,id,operation),
     db.prepare(`INSERT INTO creators(id,identity_subject,application_id,status,created_at)
       SELECT ?,?,application_id,'active',unixepoch() FROM invitations WHERE id=? AND ${marker}`)
-      .bind(creator,identity.sub,id,operation)
+      .bind(creator,identity.sub,id,operation),
+    db.prepare("INSERT INTO creator_profiles(creator_id,slug) SELECT id,? FROM creators WHERE id=?").bind(profileSlug(name,creator),creator)
   ]);
-  return accepted.meta.changes ? {html:'<h2>Invitation accepted</h2><p>Your creator membership is active.</p>'} : invalid(409,'This invitation cannot be accepted. Check the code or contact the owner.');
+  return accepted.meta.changes ? {html:'<h2>Invitation accepted</h2><p>Your creator membership is active.</p><p><a href="/creator-invite">Open your creator account</a></p>'} : invalid(409,'This invitation cannot be accepted. Check the code or contact the owner.');
 }

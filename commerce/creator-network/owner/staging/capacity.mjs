@@ -1,0 +1,38 @@
+import {stage,admin,author,makePdf} from './runtime.mjs';
+import assert from 'node:assert/strict';
+import {extract} from '../manuscripts/folioPdf.mjs';
+import {prepare} from '../manuscripts/folioRules.mjs';
+import {getResolvedPDFJS} from 'unpdf';
+const lib=await getResolvedPDFJS();
+const s=await stage();
+try{
+ const owner=await s.token('owner'),m=await s.token('member');
+ await s.db.prepare("INSERT INTO applications VALUES('a','author-a@example.invalid','Author A','author','Bio','','',1,'approved',1,1)").run();
+ await s.db.prepare("INSERT INTO creators VALUES('creator1','author-a','a','active',1)").run();
+ const data={action:'upload',title:'Fixture',genre:'Fantasy',author:'Author',synopsis:'Synopsis here'};
+ const bytes=await makePdf(140);
+ const bad=await s.call(author,m,data,bytes.subarray(0,-50));
+ assert.equal(bad.status,400);assert.match((await bad.json()).error,/readable PDF/);
+ console.log('PASS local Worker rejected a truncated file');
+ const before=performance.now();
+ const res=await s.call(author,m,data,bytes);
+ const item=await res.json();
+ assert.equal(res.status,200,item.error);
+ console.log('Local Worker upload, grade and store elapsed time (ms)',Math.round(performance.now()-before));
+ const {id}=item.result;
+ const r=await s.call(admin,owner,{action:'get',id});
+ const {result}=await r.json();
+ assert.equal(result.estimate.reviewed,140);assert.equal(result.pages.length,140);
+ assert(result.flags.some(f=>f.page===140&&f.excerpt.includes('The the bell')));
+ const original=await s.call(admin,owner,{action:'pdf',id});
+ assert.deepEqual(Buffer.from(await original.arrayBuffer()),bytes);
+ const q=await s.call(admin,owner,{action:'list'});
+ const {rows}=await q.json();assert.equal(rows.length,1);assert.equal(rows[0].total,result.total);
+ console.log('PASS local Worker and D1 processed 140 pages including the final typo, preserved original, queued automatic score',result.total);
+ const file=new File([bytes],'fixture.pdf',{type:'application/pdf'});
+ const start=process.cpuUsage();
+ const source=await extract(file,lib.getDocument);
+ await prepare({...data,file:file.name},source.pages,source.bytes,'fixture',new Date());
+ const time=process.cpuUsage(start);
+ console.log('Separate local Node process CPU for parsing and grading in ms (not a hosted measurement)',Math.round((time.user+time.system)/1000));
+}finally{await s.close()}

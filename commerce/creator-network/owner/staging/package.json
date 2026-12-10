@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@sparticuz/chromium": "141.0.0",
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261208.1",
+    "pdf-lib": "1.17.1",
+    "playwright": "1.56.1"
+  },
+  "private": true,
+  "scripts": {
+    "start": "node preview.mjs",
+    "test": "node --test ../portal.test.mjs ../../schema.test.mjs && node rules.mjs && node capacity.mjs && node pilot.mjs"
+  }
+}

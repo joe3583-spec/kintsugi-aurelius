@@ -6,6 +6,7 @@
     "test": "node --test portal.test.mjs"
   },
   "dependencies": {
-    "jose": "6.3.0"
+    "jose": "6.3.0",
+    "unpdf": "3.0.0"
   }
 }

@@ -330,7 +330,7 @@ test('pilot application, information request, approval, account and profile publ
     const studio=inviteRecipient;
     const studioHtml=await (await get(studio,account)).text();
     const targets=[...studioHtml.matchAll(/<form method="post" action="([^"]+)"/g)].map(match=>match[1]);
-    assert.deepEqual(targets,[inviteRecipient,inviteRecipient],'Both forms must POST to the exact deployed Worker route');
+    assert.deepEqual(targets,[inviteRecipient,inviteRecipient,inviteRecipient],'All three forms must POST to the exact deployed Worker route');
     const path=(await (await get(inviteRecipient,account)).text()).match(/https:\/\/kintsugiaurelius\.com(\/creators\/[\w-]+)/)[1];
     assert.equal((await get(path,null)).status,404);
     assert.equal((await put(studio,{...profileForm,title:'Pen Name',body:'Private draft',mode:'draft'},account)).status,303);

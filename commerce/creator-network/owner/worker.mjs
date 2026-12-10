@@ -1,3 +1,4 @@
+import {manuscriptRoute} from './manuscripts/manuscripts.mjs';
 import {directoryPath,publicCreator,publicCreatorPage} from './directory.mjs';
 import {applyPath,reviewQueue,membership,apply,studio,moderate} from './pilot.mjs';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -79,6 +80,19 @@ export async function serve(request, env, resolveKeys = keys) {
     return response('Access denied.', 403);
   }
   try {
+    if (url.pathname==='/admin/manuscripts') {
+      return await manuscriptRoute(request,env.CREATOR_DB,{id:subject,admin:true});
+    }
+    const openDesk=recipient&&request.method==='POST'&&request.headers.get('Content-Type')?.split(';')[0]==='text/plain';
+    if (recipient && (openDesk||request.headers.get('X-KA-Review')==='1'||url.searchParams.get('desk')==='manuscripts')) {
+      const member=await membership(env.CREATOR_DB,subject,email);
+      if (member?.status!=='active') return response('Active creator account required.',403);
+      if(openDesk){
+        if(request.headers.get('Origin')!==url.origin||Number(request.headers.get('Content-Length')||100)>60||(await request.text()).trim()!=='open=manuscripts')return response('Reopen your creator account.',403);
+        return await manuscriptRoute(new Request(url.origin+'/creator-invite?desk=manuscripts'),env.CREATOR_DB,{id:member.id,active:true,admin:false});
+      }
+      return await manuscriptRoute(request,env.CREATOR_DB,{id:member.id,active:true,admin:false});
+    }
     if (applicant) return render(await apply(request,env.CREATOR_DB,token,{email,sub:subject}),'Creator application');
     if (recipient) {
       const member=await membership(env.CREATOR_DB,subject,email);

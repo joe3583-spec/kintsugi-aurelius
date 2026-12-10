@@ -89,7 +89,14 @@ export async function studio(request,db,assertion,member) {
     const {results}=await db.prepare('SELECT kind,title,status FROM creator_reviews WHERE creator_id=? ORDER BY rowid DESC LIMIT 30').bind(cid).all();
     const latest=await db.prepare("SELECT title,body FROM creator_reviews WHERE creator_id=? AND kind='profile' ORDER BY rowid DESC LIMIT 1").bind(cid).first();
     const link='https://kintsugiaurelius.com/creators/'+encodeURIComponent(member.slug);
-    const profile=`<h2>Your profile</h2><p>After owner approval, your profile appears in the Creators directory and at your personal link.</p><p><a href="${link}">${link}</a></p>
+    let notice='';
+    try {
+      const released=await db.prepare("SELECT count(*) AS n FROM ka_ms WHERE owner=? AND json_extract(summary,'$.author.released')<>''").bind(cid).first();
+      if (released.n) notice=`<p role="status">Manuscript feedback available for ${released.n} submission${released.n===1?'':'s'}.</p>`;
+    } catch (error) {
+      if (!/no such table: (?:main\.)?ka_ms/i.test(error.message)) throw error;
+    }
+    const profile=`<form method="post" action="/creator-invite" enctype="text/plain"><button style="padding:.85rem 1.2rem;background:#f0d399;color:#171815;font-weight:700;border:0;border-radius:.25rem;cursor:pointer" name="open" value="manuscripts">Manuscript submissions and feedback</button></form>${notice}<h2>Your profile</h2><p>After owner approval, your profile appears in the Creators directory and at your personal link.</p><p><a href="${link}">${link}</a></p>
       <form method="post" action="${home}">${await formFields(assertion,'profile',crypto.randomUUID())}
       <label>Display name <input name="title" maxlength="150" value="${escape(latest?.title||member.name)}" required></label>
       <label>Public biography <textarea name="body" maxlength="2000" required>${escape(latest?.body||member.bio)}</textarea></label>

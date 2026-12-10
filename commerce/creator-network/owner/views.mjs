@@ -2,6 +2,7 @@ import {detailsColumns} from './application.mjs';
 import {escape, reviewSections} from './review.mjs';
 const sections = [
   {path:'/admin', title:'Overview'},
+  {path:'/admin/manuscripts', title:'Manuscripts'},
   {path:'/admin/comics', title:'Comic review'},
   {path:'/admin/applications', title:'Applications', fields:['Name','Experience','Portfolio status','Status'],
    query:`SELECT a.id,a.name AS Name,${detailsColumns},a.status AS Status FROM applications a LEFT JOIN application_details d ON d.application_id=a.id ORDER BY a.created_at DESC,a.id`},
@@ -37,6 +38,14 @@ async function overview(db) {
     (SELECT count(*) FROM creators WHERE status='active') AS active,
     (SELECT count(*) FROM invitations WHERE revoked_at IS NULL AND redeemed_at IS NULL AND expires_at>unixepoch()) AS open`).first();
   const cards = [['applications','Pending applications',row.pending],['creators','Active creators',row.active],['invitations','Open invitations',row.open]];
+  try {
+    const inbox=await db.prepare(`SELECT count(*) AS n FROM ka_ms WHERE json_extract(summary,'$.admin.released')=''
+      AND json_extract(summary,'$.admin.state')<>'Duplicate held'`).first();
+    cards.push(['manuscripts','Manuscripts awaiting action',inbox.n]);
+  } catch (error) {
+    // Keep the existing overview usable before the manuscript migration is applied.
+    if (!/no such table: (?:main\.)?ka_ms/i.test(error.message)) throw error;
+  }
   return '<div class="cards">'+cards.map(([path,label,count]) => `<a class="card" href="/admin/${path}">${label}<strong>${escape(count)}</strong></a>`).join('')+'</div>';
 }
 export async function records(db, section, url) {

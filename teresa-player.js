@@ -8,7 +8,16 @@ import {prepareEdition, renderBlock, sampleRate} from './teresa-cadence.mjs';
   const total = Number(seek.max);
   function loadEdition() {
     if (!editionRequest) {
-      editionRequest = authorized('pacing-v3').then(prepareEdition).catch(error => { editionRequest = null; throw error; });
+      editionRequest = authorized('pacing-v3').then(async sections => {
+        const result = prepareEdition(sections);
+        const layer = sections[0].foley;
+        if (layer) {
+          const bytes = Uint8Array.from(atob(layer.audio), ch => ch.charCodeAt(0));
+          const audio = await decoder.decodeAudioData(bytes.buffer);
+          result.foley = {samples:audio.getChannelData(0), clips:layer.clips, events:layer.events};
+        }
+        return result;
+      }).catch(error => { editionRequest = null; throw error; });
     }
     return editionRequest;
   }
@@ -88,6 +97,26 @@ import {prepareEdition, renderBlock, sampleRate} from './teresa-cadence.mjs';
     status(message);
     display(position);
   }
+  // Mix only into the background buffer so the same control governs every effect.
+  function addSceneSounds(buffer, blockTime, layer) {
+    if (!layer) return;
+    const blockStart = Math.round(blockTime * sampleRate);
+    for (const [time, name, level, pan] of layer.events) {
+      const [clipTime, duration] = layer.clips[name];
+      const offset = Math.round(time * sampleRate) - blockStart;
+      const first = Math.max(0, offset);
+      const last = Math.min(buffer.length, offset + Math.round(duration * sampleRate));
+      if (last <= first) continue;
+      const clipStart = Math.round(clipTime * sampleRate);
+      for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+        const data = buffer.getChannelData(channel);
+        const gain = level * (buffer.numberOfChannels === 1 ? 1 : Math.sqrt(1 + (channel ? pan : -pan)));
+        for (let i = first; i < last; i++) {
+          data[i] += layer.samples[clipStart + i - offset] * gain;
+        }
+      }
+    }
+  }
   async function pump(id) {
     if (!edition || !running || id !== generation || pumping === id) return;
     pumping = id;
@@ -96,6 +125,7 @@ import {prepareEdition, renderBlock, sampleRate} from './teresa-cadence.mjs';
         const index = nextBlock;
         const block = edition.blocks[index];
         const tracks = await renderBlock(block, load, context);
+        addSceneSounds(tracks[1], block.time, edition.foley);
         if (id !== generation) return;
         const at = Math.max(position, block.time);
         const end = block.time + block.frames / sampleRate;

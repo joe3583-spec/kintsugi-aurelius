@@ -1,9 +1,17 @@
+import {prepareEdition, renderBlock, sampleRate} from './teresa-cadence.mjs';
 (() => {
   'use strict';
   const root = document.getElementById('listen');
   const el = id => root.querySelector('#' + id);
   const play = el('play'), seek = el('position'), volume = el('effects');
-  const total = 2204.3779583333335, width = 24, count = 92;
+  let edition, editionRequest, decoder, nextBlock = 0, pumping = 0;
+  const total = Number(seek.max);
+  function loadEdition() {
+    if (!editionRequest) {
+      editionRequest = authorized('pacing-v3').then(prepareEdition).catch(error => { editionRequest = null; throw error; });
+    }
+    return editionRequest;
+  }
   const api = 'https://ka-teresa-audio.joe3583.workers.dev/teresa/';
   let context, background, ticket, previous = 100, generation = 0;
   let position = 0, running = false, seeking = false, origin = null, queued = 0;
@@ -15,7 +23,7 @@
     if (seeking) return;
     seek.value = t;
     el('elapsed').textContent = clock(t);
-    seek.setAttribute('aria-valuetext', clock(t) + ' of 36:44');
+    seek.setAttribute('aria-valuetext', clock(t) + ' of 28:35');
   }
   function mix(value) {
     volume.value = value;
@@ -23,7 +31,7 @@
     if (level > 0) previous = level;
     el('percent').textContent = level + '%';
     volume.setAttribute('aria-valuetext', level + '%');
-    el('mute').textContent = level ? 'Narration only' : 'Restore effects';
+    el('mute').textContent = level ? 'Narration only' : 'Restore background';
     if (background) background.gain.setTargetAtTime(level / 100, context.currentTime, .012);
     try { localStorage.setItem('ka.teresa.fx.v1', String(level)); } catch {}
   }
@@ -42,23 +50,24 @@
     try {
       const response = await fetch(api + path, {method:'POST', body, signal:controller.signal, credentials:'omit'});
       if (!response.ok) throw new Error('Audio unavailable');
-      return path === 'start' ? await response.json() : await response.arrayBuffer();
+      return path.startsWith('part/') ? await response.arrayBuffer() : await response.json();
     } finally { clearTimeout(timeout); }
   };
-  async function decode(i) {
-    let bytes;
+  async function authorized(path) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         if (!ticket || ticket.expires < Date.now()/1000 + 30) ticket = await post('start');
-        bytes = await post('part/' + i, ticket.ticket);
-        break;
-      } catch (e) {
+        return await post(path, ticket.ticket);
+      } catch (error) {
         ticket = null;
-        if (attempt) throw e;
+        if (attempt) throw error;
       }
     }
+  }
+  async function decode(i) {
+    const bytes = await authorized('part/' + i);
     const split = 4 + new DataView(bytes).getUint32(0, true);
-    return Promise.all([bytes.slice(4, split), bytes.slice(split)].map(b => context.decodeAudioData(b)));
+    return Promise.all([bytes.slice(4, split), bytes.slice(split)].map(b => decoder.decodeAudioData(b)));
   }
   function load(i) {
     if (!cache.has(i)) {
@@ -79,35 +88,41 @@
     status(message);
     display(position);
   }
-  // Schedule both stems on a single clock. Each interior segment has 240 ms
-  // of extra audio on each side to keep compression artifacts outside the cut.
-  async function schedule(i, id) {
+  async function pump(id) {
+    if (!edition || !running || id !== generation || pumping === id) return;
+    pumping = id;
     try {
-      const tracks = await load(i);
-      if (id !== generation) return;
-      const at = Math.max(position, i * width), end = Math.min(total, (i+1)*width);
-      const offset = (i ? .24 : 0) + at - i * width;
-      if (origin === null || origin + at < context.currentTime + .005) origin = context.currentTime + .045 - at;
-      queued = end;
-      status('');
-      tracks.forEach((buffer, channel) => {
-        const node = context.createBufferSource();
-        node.buffer = buffer;
-        node.connect(channel ? background : context.destination);
-        nodes.add(node);
-        node.onended = () => {
-          node.disconnect();
-          nodes.delete(node);
-          if (id !== generation || channel) return;
-          if (i === count-1) stop(total, 'End of Part One');
-          else if (queued <= end) status('Buffering…');
-          if (i+2 < count) schedule(i+2, id);
-        };
-        node.start(origin + at, offset, end - at);
-      });
-      if (at === position && i+1 < count) schedule(i+1, id);
+      while (id === generation && nextBlock < edition.blocks.length && queued - now() < 20) {
+        const index = nextBlock;
+        const block = edition.blocks[index];
+        const tracks = await renderBlock(block, load, context);
+        if (id !== generation) return;
+        const at = Math.max(position, block.time);
+        const end = block.time + block.frames / sampleRate;
+        if (origin === null || origin + at < context.currentTime) {
+          origin = context.currentTime + .05 - at;
+        }
+        queued = end;
+        nextBlock++;
+        status('');
+        tracks.forEach((buffer, stem) => {
+          const node = context.createBufferSource();
+          node.buffer = buffer;
+          node.connect(stem ? background : context.destination);
+          nodes.add(node);
+          node.onended = () => {
+            node.disconnect(); nodes.delete(node);
+            if (id !== generation || stem) return;
+            if (index + 1 === edition.blocks.length) stop(total, 'End of Part One');
+            else if (queued <= end) status('Buffering…');
+          };
+          node.start(origin + at, at - block.time, end - at);
+        });
+      }
     } catch {
       if (id === generation) stop(now(), 'Unable to load. Tap Play to retry.');
+    } finally {
+      if (pumping === id) pumping = 0;
     }
   }
   async function start() {
@@ -119,12 +134,18 @@
     try {
       if (!context) {
         context = new (window.AudioContext || window.webkitAudioContext)();
+        decoder = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, sampleRate);
         background = context.createGain();
         background.gain.value = +volume.value / 100;
         background.connect(context.destination);
       }
       await context.resume();
-      if (id === generation) schedule(Math.floor(position / width), id);
+      edition = await loadEdition();
+      if (id !== generation) return;
+      nextBlock = edition.blocks.findIndex(b => position < b.time + b.frames / sampleRate);
+      if (nextBlock < 0) { stop(total); return; }
+      queued = position;
+      pump(id);
     } catch { if (id === generation) stop(position, 'Audio unavailable in this browser.'); }
   }
   function jump(t) {
@@ -141,6 +162,8 @@
   seek.onpointercancel = () => { seeking = false; display(now()); };
   seek.onblur = () => { if (seeking) jump(+seek.value); };
   window.addEventListener('pagehide', () => stop());
-  setInterval(() => { if (running) display(now()); }, 250);
+  setInterval(() => {
+    if (running) { display(now()); if (origin !== null) pump(generation); }
+  }, 200);
   display(0);
 })();

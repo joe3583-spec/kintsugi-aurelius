@@ -1,4 +1,4 @@
-const approvedAmounts={'dumpers-sick-to-my-stomach/ebook':599,'dumpers-d-day/ebook':599,'when-i-was-light/ebook':499,'when-i-was-light/audiobook':999,'when-i-was-light/bundle':1299,'the-house/ebook':499,'the-house/audiobook':1299,'the-house/bundle':1499};
+const approvedAmounts={"dumpers-sick-to-my-stomach/ebook":599,"dumpers-d-day/ebook":599,"when-i-was-light/ebook":499,"when-i-was-light/audiobook":999,"when-i-was-light/bundle":1299,"the-house/ebook":499,"the-house/audiobook":1299,"the-house/bundle":1499,"a-preachers-promise/ebook":499,"red-bottoms/ebook":499,"dumpers-no-way-out/ebook":599,"dumpers-take-that/ebook":599};
 const origin='https://ka-digital-store.joe3583.workers.dev';
 export function purchaseURL(product,sku){
  if(product?.sku!==sku||product.available!==true||product.currency!=='usd'||product.amount!==approvedAmounts[sku])return null;

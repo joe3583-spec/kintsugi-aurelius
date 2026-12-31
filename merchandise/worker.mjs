@@ -1,4 +1,6 @@
 import {printkkGet} from './printkk.mjs';
+import {printkkClient} from './printkk-client.mjs';
+import {inspectDesignPage} from './printkk-catalog.mjs';
 import {createSandboxCheckout} from './sandbox.mjs';
 import {sandboxPage} from './sandbox-page.mjs';
 // Merchandise integration is deliberately held. No production-order API exists here.
@@ -62,6 +64,15 @@ export default { async fetch(request,env){
       const result=await printkkGet('/api/v1/product/MGXHAJ',{},env);
       return json({connected:result.success===true,provider:'PrintKK',salesEnabled:false,productionEnabled:false});
     }
+    // Read-only supplier inventory; keep this private and never enable sales
+    // based solely on a returned supplier design name or preview.
+    if(url.pathname==='/admin/printkk/design-inventory' && request.method==='GET'){
+      if(!await admin(request,env))return json({error:'Unauthorized'},401);
+      const productCode=url.searchParams.get('productCode');
+      const current=Number(url.searchParams.get('page')||1);
+      try{return json(await inspectDesignPage(printkkClient(env),productCode,current));}
+      catch(error){if(error.message==='INVALID_DESIGN_QUERY')return json({error:'INVALID_DESIGN_QUERY'},400);throw error;}
+    }
     if(url.pathname==='/admin/printkk/products' && request.method==='GET'){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);
       const name=(url.searchParams.get('name')||'').slice(0,120);
@@ -107,3 +118,4 @@ export default { async fetch(request,env){
     return json({error:/^(PRINTIFY|PRINTKK)_(HTTP_\d+|TOKEN_MISSING|CREDENTIALS_MISSING|API_REJECTED)$/.test(error.message)?error.message:'INTEGRATION_UNAVAILABLE'},503);
   }
 }};
+

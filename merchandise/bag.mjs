@@ -1,4 +1,4 @@
-import {quoteCart} from './customization.mjs?shopping-3';
+import {quoteCart} from './customization.mjs?approved-finishes-1';
 const KEY='ka-merch-review-bag-v1';
 export function readBag(storage=localStorage){try{const bag=JSON.parse(storage.getItem(KEY)||'[]');if(!Array.isArray(bag)||bag.length>30)return [];return bag.filter(i=>{try{quoteCart([i]);return true;}catch{return false;}});}catch{return [];}}
 export function writeBag(items,storage=localStorage){if(items.length)quoteCart(items);storage.setItem(KEY,JSON.stringify(items));}

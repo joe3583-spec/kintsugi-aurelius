@@ -1,5 +1,5 @@
-import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection} from './customization.mjs?shopping-3';
-import {addToBag,readBag} from './bag.mjs?shopping-3';
+import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection} from './customization.mjs?approved-finishes-1';
+import {addToBag,readBag} from './bag.mjs?approved-finishes-1';
 import {renderConcept} from './concept-previews.mjs?crest-original-1';
 import references from './supplier-references.mjs';
 const $=id=>document.getElementById(id);
@@ -58,7 +58,7 @@ function update(){
 try{
  config=productOptions(new URL(location.href).searchParams.get('sku'));
  $('collection').textContent=`The ${config.collection} Collection`;$('title').textContent=`${config.collection} ${names[config.garment]}`;document.title=$('title').textContent+' | Kintsugi Aurelius';
- options($('finish'),config.products.map(p=>({value:p.finish,label:`${FINISHES[p.finish].name} — ${FINISHES[p.finish].method}`})),'dtf');
+ options($('finish'),config.products.map(p=>({value:p.finish,label:`${FINISHES[p.finish].name} — ${FINISHES[p.finish].method}`})),'dtg');
  $('finish').addEventListener('change',updateColors);$('color').addEventListener('change',updateSizes);$('size').addEventListener('change',update);$('quantity').addEventListener('input',update);
  $('options').addEventListener('submit',e=>{
   e.preventDefault();if(!current){$('selection-error').textContent='Choose valid garment options before saving.';return;}
@@ -66,7 +66,7 @@ try{
   catch(e){$('selection-error').textContent=e.message;}
  });
  for(const [id,f]of Object.entries(FINISHES)){
-  if(id==='embroidery')continue;
+  if(!['dtg','sublimation'].includes(id))continue;
   const article=document.createElement('article'),h=document.createElement('h3'),desc=document.createElement('p'),status=document.createElement('p');
   h.textContent=f.name+' — '+f.method;desc.textContent=f.description;status.textContent=config.products.some(p=>p.finish===id)?'Supported for this garment; collection product mockup pending.':'Unavailable for this garment.';
   article.append(h,desc,status);$('comparison').append(article);

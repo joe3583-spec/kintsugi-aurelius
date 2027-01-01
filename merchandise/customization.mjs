@@ -11,7 +11,7 @@ export const CUSTOM_BACKGROUNDS=['Black','White','Blue','Burgundy','Purple','Ivo
 export function productOptions(sku){
  const match=/^(kintsugi|crest|statue)-(tshirt|hoodie|sweatshirt)$/.exec(sku||'');
  if(!match)throw Error('INVALID_PRODUCT');
- return {sku,collection:collections.find(c=>c.toLowerCase()===match[1]),garment:match[2],products:reference.products.filter(p=>p.garment===match[2]),salesEnabled:false,ownerSalesApproved:reference.ownerSalesApproved===true};
+ return {sku,collection:collections.find(c=>c.toLowerCase()===match[1]),garment:match[2],products:reference.products.filter(p=>p.garment===match[2]&&['dtg','sublimation'].includes(p.finish)),salesEnabled:false,ownerSalesApproved:reference.ownerSalesApproved===true};
 }
 export function colorsFor(p){return [...new Set(p.variants.flatMap(v=>v.color==='Custom print background'?CUSTOM_BACKGROUNDS:[v.color]))].filter(c=>CUSTOM_BACKGROUNDS.includes(c));}
 export function variantsFor(p,color){return p.variants.filter(v=>v.color===color||(v.color==='Custom print background'&&CUSTOM_BACKGROUNDS.includes(color)));}

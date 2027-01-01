@@ -35,7 +35,7 @@ async function printify(path,env){
   if(!response.ok)throw Error(`PRINTIFY_HTTP_${response.status}`);
   return response.json();
 }
-export default { async fetch(request,env){
+const legacy = { async fetch(request,env){
   const url=new URL(request.url);
   const origin=request.headers.get('Origin');
   const cors=['https://kintsugiaurelius.com','https://www.kintsugiaurelius.com'].includes(origin)?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{};
@@ -107,3 +107,20 @@ export default { async fetch(request,env){
     return json({error:/^(PRINTIFY|PRINTKK)_(HTTP_\d+|TOKEN_MISSING|CREDENTIALS_MISSING|API_REJECTED)$/.test(error.message)?error.message:'INTEGRATION_UNAVAILABLE'},503);
   }
 }};
+
+import { WorkerEntrypoint } from 'cloudflare:workers';
+import { supplierReadiness } from './stage-supplier.mjs';
+// Internal-only fixed read-only supplier QA. Existing secrets stay in this Worker.
+export class PrintKKCatalogQA extends WorkerEntrypoint {
+  async fetch(){ return new Response(null,{status:404}); }
+  async catalogReadiness(){ return await supplierReadiness(this.env); }
+}
+
+
+import {createCommerceHandler} from './commerce.mjs';
+const commerceV1=createCommerceHandler();
+export default {async fetch(request,env,ctx){if(new URL(request.url).pathname.startsWith('/merch-v1/'))return commerceV1.fetch(request,env);return legacy.fetch(request,env,ctx);}};
+
+
+import {catalog as productionCatalog} from './production-qa.mjs';
+export class MerchProductionQA extends WorkerEntrypoint {async fetch(){return new Response(null,{status:404});}async catalog(batch){return productionCatalog(this.env,batch);}}

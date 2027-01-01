@@ -95,7 +95,7 @@ export async function createCheckout(db,stripe,input,{live=true}={}){
  if(existing){
   require(matches(JSON.parse(existing.request_json),input.items),'REQUEST_KEY_CONFLICT');
   require(!['session_creating','session_unknown'].includes(existing.status)||Date.now()/1000-existing.created_at<22*3600,'CHECKOUT_RETRY_EXPIRED');
-  require(!['checkout_expired','supplier_paid','supplier_review','supplier_payment_unknown','supplier_create_unknown'].includes(existing.status),'CHECKOUT_NOT_OPEN');
+  require(!['checkout_expired','checkout_failed','supplier_paid','supplier_review','supplier_payment_unknown','supplier_create_unknown'].includes(existing.status),'CHECKOUT_NOT_OPEN');
   if(existing.checkout_url&&existing.stripe_session_id){require(existing.status==='checkout_open','CHECKOUT_NOT_OPEN');return {...safeStatus(existing),url:existing.checkout_url};}
   q=JSON.parse(existing.quote_json);
  }else{
@@ -144,6 +144,17 @@ export async function acceptEvent(db,stripe,event,{live=true}={}){
   const s=await stripe.session(obj.id);require(s.id===obj.id&&s.livemode===live&&s.metadata?.ka_merch_order===o.order_id&&s.status==='expired'&&s.payment_status==='unpaid'&&(!o.stripe_session_id||o.stripe_session_id===s.id),'STRIPE_SESSION_MISMATCH');
   await db.batch([query(db,"UPDATE ka_merch_v1_orders SET status='checkout_expired',updated_at=unixepoch() WHERE order_id=? AND status IN ('session_creating','session_unknown','checkout_open')",o.order_id),query(db,"UPDATE ka_merch_v1_reservations SET state='released' WHERE order_id=? AND state='held' AND EXISTS(SELECT 1 FROM ka_merch_v1_orders WHERE order_id=? AND status='checkout_expired')",o.order_id,o.order_id),query(db,'INSERT OR IGNORE INTO ka_merch_v1_events(event_id,order_id,event_type) VALUES (?,?,?)',event.id,o.order_id,event.type)]);return {accepted:true};
  }
+ if(event.type==='checkout.session.async_payment_failed'&&obj?.metadata?.ka_merch_version==='1'){
+  const o=await orderById(db,obj.metadata.ka_merch_order);if(!o)return {ignored:true};
+  const s=await stripe.session(obj.id);
+  require(s.id===obj.id&&s.livemode===live&&s.mode==='payment'&&s.client_reference_id===o.order_id&&s.metadata?.ka_merch_version==='1'&&s.metadata?.ka_merch_order===o.order_id&&(!o.stripe_session_id||o.stripe_session_id===s.id),'STRIPE_SESSION_MISMATCH');
+  // A success delivered before this stale failure must never lose its reserve.
+  if(s.payment_status==='paid'||!['session_creating','session_unknown','checkout_open','checkout_failed'].includes(o.status))return {ignored:true};
+  require(s.status==='complete'&&s.payment_status==='unpaid'&&safeID(s.payment_intent),'STRIPE_SESSION_MISMATCH');
+  const p=await stripe.intent(s.payment_intent);
+  require(p.id===s.payment_intent&&p.livemode===live&&p.metadata?.ka_merch_version==='1'&&p.metadata?.ka_merch_order===o.order_id&&p.amount_received===0&&['requires_payment_method','canceled'].includes(p.status)&&(!o.stripe_payment_intent_id||o.stripe_payment_intent_id===p.id),'STRIPE_PAYMENT_NOT_SAFE');
+  await db.batch([query(db,"UPDATE ka_merch_v1_orders SET status='checkout_failed',stripe_session_id=COALESCE(stripe_session_id,?),stripe_payment_intent_id=COALESCE(stripe_payment_intent_id,?),failure_code='ASYNC_PAYMENT_FAILED',updated_at=unixepoch() WHERE order_id=? AND status IN ('session_creating','session_unknown','checkout_open') AND (stripe_session_id IS NULL OR stripe_session_id=?) AND (stripe_payment_intent_id IS NULL OR stripe_payment_intent_id=?)",s.id,p.id,o.order_id,s.id,p.id),query(db,"UPDATE ka_merch_v1_reservations SET state='released' WHERE order_id=? AND state='held' AND EXISTS(SELECT 1 FROM ka_merch_v1_orders WHERE order_id=? AND status='checkout_failed')",o.order_id,o.order_id),query(db,'INSERT OR IGNORE INTO ka_merch_v1_events(event_id,order_id,event_type) VALUES (?,?,?)',event.id,o.order_id,event.type)]);return {accepted:true};
+ }
  if(['charge.refunded','charge.dispute.created'].includes(event.type)){
    const pi=obj?.payment_intent;if(!safeID(pi))return {ignored:true};
    if(!await first(db,'SELECT order_id FROM ka_merch_v1_orders WHERE stripe_payment_intent_id=?',pi))return {ignored:true};
@@ -156,7 +167,7 @@ export async function acceptEvent(db,stripe,event,{live=true}={}){
  const v=await verifyPaid(stripe,order,obj.id,{live});
  if(!v.paid)return {pending:true}; // async successful event will arrive later.
  await db.batch([
-  query(db,'UPDATE ka_merch_v1_orders SET stripe_session_id=COALESCE(stripe_session_id,?),stripe_payment_intent_id=COALESCE(stripe_payment_intent_id,?),status=CASE WHEN status IN (\'session_creating\',\'session_unknown\',\'checkout_open\') THEN \'paid_verified\' ELSE status END,updated_at=unixepoch() WHERE order_id=? AND (stripe_session_id IS NULL OR stripe_session_id=?) AND (stripe_payment_intent_id IS NULL OR stripe_payment_intent_id=?)',obj.id,v.paymentIntentId,order.order_id,obj.id,v.paymentIntentId),
+  query(db,'UPDATE ka_merch_v1_orders SET stripe_session_id=COALESCE(stripe_session_id,?),stripe_payment_intent_id=COALESCE(stripe_payment_intent_id,?),status=CASE WHEN status IN (\'session_creating\',\'session_unknown\',\'checkout_open\') THEN \'paid_verified\' WHEN status=\'checkout_failed\' THEN \'supplier_review\' ELSE status END,updated_at=unixepoch() WHERE order_id=? AND (stripe_session_id IS NULL OR stripe_session_id=?) AND (stripe_payment_intent_id IS NULL OR stripe_payment_intent_id=?)',obj.id,v.paymentIntentId,order.order_id,obj.id,v.paymentIntentId),
   query(db,'INSERT OR IGNORE INTO ka_merch_v1_events(event_id,order_id,event_type) VALUES (?,?,?)',event.id,order.order_id,event.type)
  ]);
  return {accepted:true};

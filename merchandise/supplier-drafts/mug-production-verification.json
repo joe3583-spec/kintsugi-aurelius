@@ -1,0 +1,71 @@
+{
+  "verifiedAt": "2027-01-01",
+  "notice": "Operations proof, not a raw preview-file checksum. Owner has approved the existing website artwork and retail price; layout source is hash-verified from exact original flat layers and lettering. Supplier rendered black variant and no print warnings for Kintsugi and Crest; Statue full preview remains pending.",
+  "product": {
+    "code": "WJMAB",
+    "name": "Colored Ceramic Coffee Mug (11oz) (All Over Print)",
+    "blackVariantId": "1721434850900759709",
+    "price": 271,
+    "printArea": "1812673652333338626",
+    "printMethod": "PrintKK official ceramic mug catalog confirms sublimation",
+    "printMethodSource": "https://www.printkk.com/custom-mugs"
+  },
+  "shipping": {
+    "type": "flat US standard rate based on live supplier cart for the verified product; not advertised from rate",
+    "standard": {
+      "1": 1181,
+      "2": 1771
+    },
+    "landedSupplierQuote": {
+      "1": 1452,
+      "2": 2313
+    },
+    "landedSafetyCaps": {
+      "1": 1850,
+      "2": 2950
+    },
+    "testZips": [
+      "20716",
+      "90210"
+    ],
+    "mixedDesignShippingVerified": false,
+    "quantityLimit": 2,
+    "notes": "Standard was selected by PrintKK; economy was more expensive. Remote surcharge/exclusion list was unavailable. Merchant absorbs supplier variance within the per-order funding cap; exceptional mismatches are held rather than overdrawing wallet. One design per order because mixed-design shipping was not verified."
+  },
+  "stripe": {
+    "liveCheckout": "verified unpaid and expired",
+    "automaticTax": "complete",
+    "testItemCents": 999,
+    "quotedTestShippingCents": 889,
+    "testMarylandTaxCents": 60,
+    "testTotalCents": 1948,
+    "note": "The unpaid Stripe test preceded the corrected supplier rate. Actual checkout uses the live supplier cart rates."
+  },
+  "designs": [
+    {
+      "collection": "Kintsugi",
+      "code": "nOuoALYqkKn",
+      "specificationCode": "nOuoALYqkKnrS",
+      "previewUrl": "https://cdn.printkk.com/imgs/8GH0Q1K1/design/20270101/o42ch1YLmn-miCcAFR3j.jpeg",
+      "artworkSha256": "39b226941817c4a6318fcc740d392533bd34e5aa6efa9dcbcf24bb3554c33ae5",
+      "visualReview": "Five black mockup views: gold fractures, KINTSUGI AURELIUS lettering, black handle/interior, full coverage and no supplier warnings."
+    },
+    {
+      "collection": "Crest",
+      "code": "nOuoBhfwupX",
+      "specificationCode": "nOuoBhfwupXtI",
+      "previewUrl": "https://cdn.printkk.com/imgs/8GH0Q1K1/design/20270101/pC46KHSPe0SejA7XIx74.jpeg",
+      "artworkSha256": "c69a1dde6efd1ddbe1c0f07b35cc8415e2825ac3d07bc3f301d9ca0ee606e880",
+      "visualReview": "Five black mockup views: gold crest artwork, lettering, black handle/interior, full coverage and no supplier warnings."
+    },
+    {
+      "collection": "Statue",
+      "code": "nOuoBPfZlke",
+      "specificationCode": "nOuoBPfZlkehm",
+      "previewUrl": "https://cdn.printkk.com/imgs/8GH0Q1K1/design/20270101/HMU7V3UEoLtLYdDY4L5f.jpeg",
+      "artworkSha256": "206125c6463c433ed8f0864a580f27af3baa0a5cb51a07c5a0abf99ac975a9b1",
+      "visualReview": "Supplier design and black specification confirmed; detailed full mockup review pending."
+    }
+  ]
+}
+

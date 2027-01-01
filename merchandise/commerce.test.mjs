@@ -8,3 +8,15 @@ test('Only supplier-verified approved finish mappings are accepted',()=>{assert.
 test('Public catalog and cart quote fail closed, omit raw mappings and DTF',async()=>{let h=createCommerceHandler();let j=await(await h.fetch(new Request('https://example.com/merch-v1/catalog'),{...flags,DB})).json();assert.equal(j.variants.length,1);assert.equal(j.variants[0].artworkSha256,undefined);assert.equal(j.variants[0].retailCents,599);j=await(await h.fetch(new Request('https://example.com/merch-v1/catalog'),{...flags,DB,MERCH_LIVE_CHECKOUT_ENABLED:'false'})).json();assert.deepEqual(j.variants,[]);assert.equal(j.checkoutEnabled,false);});
 test('Cart prices, approved shipping and tax parameters are resolved server-side',async()=>{const q=await resolveCart(DB,[{sku:m.sku,finish:m.finish,color:m.color,size:m.size,quantity:2}]);assert.equal(q.subtotal,1198);assert.equal(q.shipping,1628);const f=stripeForm({order_id:'fixture'},q);assert.equal(f.get('automatic_tax[enabled]'),'true');assert.equal(f.get('shipping_options[0][shipping_rate_data][fixed_amount][amount]'),'1628');assert.equal(f.has('payment_method_types[0]'),false);});
 test('Missing or unsigned webhook and checkout closed make no supplier calls',async()=>{const h=createCommerceHandler({stripeFactory:()=>{throw Error('must not call')},supplierFactory:()=>{throw Error('must not call')}});const r=await h.fetch(new Request('https://example.com/merch-v1/webhook',{method:'POST',body:'{}'}),{...flags,DB});assert.equal(r.status,400);const r2=await h.fetch(new Request('https://example.com/merch-v1/checkout',{method:'POST',headers:{Origin:'https://kintsugiaurelius.com'},body:'{}'}),{...flags,DB,MERCH_LIVE_CHECKOUT_ENABLED:'false'});assert.equal(r2.status,503);});
+
+test('Verified mug quantity table uses the live supplier-cart quotes, not the advertised starting rate',async()=>{
+ const mug={...m,sku:'kintsugi-mug',color:'Black',size:'One Size',title:'Kintsugi Mug',retailCents:999,productionCostCents:271,shippingCents:1181,maxLandedCents:1850,shippingMode:'verified-quantity-table',shippingRates:{1:1181,2:1771},landedCaps:{1:1850,2:2950},maxQuantity:2,preferredShipping:'standard',supplierPreviewSha256:undefined,supplierEvidenceSha256:'c'.repeat(64),supplierEvidenceType:'supplier-api-spec-and-visual-review',supplierPreviewUrl:'https://cdn.printkk.com/imgs/account/design/proof.jpeg'};
+ const db={prepare(){return{bind(){return this},first:async()=>({mapping_json:JSON.stringify(mug)})}}};
+ assert.equal(validateMapping(mug),mug);
+ const item={sku:mug.sku,finish:mug.finish,color:mug.color,size:mug.size,quantity:1};
+ const q1=await resolveCart(db,[item]);assert.equal(q1.shipping,1181);assert.equal(q1.maxLanded,1850);
+ const q2=await resolveCart(db,[{...item,quantity:2}]);assert.equal(q2.shipping,1771);assert.equal(q2.maxLanded,2950);
+ await assert.rejects(resolveCart(db,[{...item,quantity:3}]),/SHIPPING_QUANTITY_NOT_READY/);
+ assert.throws(()=>validateMapping({...mug,supplierEvidenceSha256:undefined}));
+ assert.throws(()=>validateMapping({...mug,shippingRates:{1:1181,2:889}}),/MAPPING_SHIPPING_TABLE_INVALID/);
+});

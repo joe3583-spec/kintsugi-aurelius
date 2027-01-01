@@ -25,10 +25,16 @@ const str=(v,max=120)=>typeof v==='string'&&v.trim().length>0&&v.trim().length<=
 export function validateMapping(x){
  require(x&&SKUS.has(x.sku)&&['dtg','sublimation','standard'].includes(x.finish) && (x.finish!=='standard'||/-(mug|notebook|desk-mat)$/.test(x.sku))&&text(x.color)&&text(x.size)&&text(x.title),'MAPPING_INVALID');
  require([x.productCode,x.variantId,x.designCode,x.designSpecificationCode].every(safeID)&&text(x.designSpecificationName),'MAPPING_INVALID');
- require([x.artworkSha256,x.supplierPreviewSha256].every(v=>typeof v==='string'&&SHA.test(v))&&text(x.templateRevision)&&text(x.approvalReference),'MAPPING_PROOF_REQUIRED');
+ const previewHash=typeof x.supplierPreviewSha256==='string'&&SHA.test(x.supplierPreviewSha256);
+ const verifiedEvidence=typeof x.supplierEvidenceSha256==='string'&&SHA.test(x.supplierEvidenceSha256)&&x.supplierEvidenceType==='supplier-api-spec-and-visual-review'&&typeof x.supplierPreviewUrl==='string'&&/^https:\/\/cdn\.printkk\.com\/imgs\/[A-Za-z0-9_./-]+$/.test(x.supplierPreviewUrl);
+ require(typeof x.artworkSha256==='string'&&SHA.test(x.artworkSha256)&&(previewHash||verifiedEvidence)&&text(x.templateRevision)&&text(x.approvalReference),'MAPPING_PROOF_REQUIRED');
  require(x.artworkApproved===true&&x.placementVerified===true&&x.supplierSpecificationVerified===true&&x.retailApproved===true&&x.shippingApproved===true,'MAPPING_PROOF_REQUIRED');
  require([x.retailCents,x.productionCostCents,x.shippingCents,x.maxLandedCents].every(cents)&&x.retailCents>0&&x.productionCostCents>0&&x.maxLandedCents>=x.productionCostCents&&x.retailCents+x.shippingCents>x.maxLandedCents,'MAPPING_COST_INVALID');
  require(/^txcd_\d{8}$/.test(x.taxCode||'')&&x.shippingCountry==='US','MAPPING_TAX_SHIPPING_REQUIRED');
+ if(x.shippingMode==='verified-quantity-table'){
+  require(x.shippingRates&&x.landedCaps&&x.shippingRates['1']===x.shippingCents&&x.landedCaps['1']===x.maxLandedCents&&x.maxQuantity===2&&x.preferredShipping==='standard','MAPPING_SHIPPING_TABLE_INVALID');
+  for(const k of [1,2])require(cents(x.shippingRates[k])&&cents(x.landedCaps[k])&&x.landedCaps[k]>=k*x.productionCostCents+x.shippingRates[k]&&x.landedCaps[k]<k*x.retailCents+x.shippingRates[k],'MAPPING_SHIPPING_TABLE_INVALID');
+ }
  // No customer-authored products can pass this static catalog path.
  return x;
 }
@@ -46,7 +52,11 @@ export async function resolveCart(db,items){
    selections.push(selection);lines.push({...m,quantity:a.quantity});
  }
  const sum=field=>lines.reduce((n,l)=>n+l[field]*l.quantity,0);
- const subtotal=sum('retailCents'),shipping=sum('shippingCents'),maxLanded=sum('maxLandedCents');
+ const subtotal=sum('retailCents');let shipping=sum('shippingCents'),maxLanded=sum('maxLandedCents');
+ if(lines.some(l=>l.shippingMode==='verified-quantity-table')){
+  require(lines.length===1&&lines[0].shippingMode==='verified-quantity-table','SHIPPING_COMBINATION_NOT_READY');
+  const l=lines[0];require(l.quantity<=l.maxQuantity,'SHIPPING_QUANTITY_NOT_READY');shipping=l.shippingRates[l.quantity];maxLanded=l.landedCaps[l.quantity];
+ }
  require(cents(subtotal+shipping)&&maxLanded<subtotal+shipping,'INVALID_TOTAL');
  return {items:selections,lines,subtotal,shipping,maxLanded,currency:'usd'};
 }
@@ -172,7 +182,7 @@ export async function acceptEvent(db,stripe,event,{live=true}={}){
  ]);
  return {accepted:true};
 }
-const money=v=>{require(typeof v==='number'&&Number.isFinite(v)&&v>=0&&Math.abs(v*100-Math.round(v*100))<0.00001,'SUPPLIER_COST_INVALID');return Math.round(v*100)};
+const money=v=>{if(typeof v==='string'&&/^\d{1,7}(?:\.\d{1,2})?$/.test(v))v=Number(v);require(typeof v==='number'&&Number.isFinite(v)&&v>=0&&Math.abs(v*100-Math.round(v*100))<0.00001,'SUPPLIER_COST_INVALID');return Math.round(v*100)};
 const supplierLines=q=>q.lines.map(l=>({designSpecificationCode:l.designSpecificationCode,quantity:l.quantity}));
 function verifySupplierOrder(s,order,v){
  const q=v.quote;require(String(s.orderId)===order.supplier_order_id&&s.remark==='ka-merch:'+order.order_id&&s.orderStatus==='pendingPayment'&&!s.refundStatus&&!s.interceptStatus,'SUPPLIER_ORDER_MISMATCH');
@@ -191,7 +201,7 @@ export async function fulfillOne(db,stripe,supplier,id,{live=true,enabled=false,
   const paid=await verifyPaid(stripe,row,row.stripe_session_id,{live});require(paid.paid,'PAYMENT_NOT_VERIFIED');
   row=await change(db,id,'paid_verified','supplier_creating');if(!row)return {status:'already_claimed'};
   try{
-    const orderId=String(await supplier.createPendingOrder({orderProducts:supplierLines(paid.quote),shippingAddress:paid.address,shippingType:['economy','standard','express'],isAutoApplyCoupons:0,remark:'ka-merch:'+id}));
+    const orderId=String(await supplier.createPendingOrder({orderProducts:supplierLines(paid.quote),shippingAddress:paid.address,shippingType:paid.quote.lines.every(l=>l.preferredShipping==='standard')?['standard','economy','express']:['economy','standard','express'],isAutoApplyCoupons:0,remark:'ka-merch:'+id}));
     require(safeID(orderId),'SUPPLIER_ID_UNKNOWN');
     row=await change(db,id,'supplier_creating','supplier_created',{supplier_order_id:orderId});
     require(row,'SUPPLIER_PERSIST_FAILED');
@@ -286,7 +296,7 @@ export function createCommerceHandler({stripeFactory=stripeClient,supplierFactor
     }
     if(p==='/merch-v1/catalog'&&req.method==='GET'){
       const enabled=launchReady(env);const rows=await query(env.DB,'SELECT mapping_json FROM ka_merch_v1_variants WHERE enabled=1').all();
-      const variants=[];if(enabled)for(const row of rows.results??[]){try{const m=validateMapping(JSON.parse(row.mapping_json));variants.push({sku:m.sku,finish:m.finish,color:m.color,size:m.size,title:m.title,retailCents:m.retailCents,shippingCents:m.shippingCents});}catch{}}
+      const variants=[];if(enabled)for(const row of rows.results??[]){try{const m=validateMapping(JSON.parse(row.mapping_json));variants.push({sku:m.sku,finish:m.finish,color:m.color,size:m.size,title:m.title,retailCents:m.retailCents,shippingCents:m.shippingCents,...(m.shippingMode==='verified-quantity-table'?{shippingMode:m.shippingMode,maxQuantity:m.maxQuantity}:{})});}catch{}}
       return reply({checkoutEnabled:enabled&&variants.length>0,variants});
     }
     if(p==='/merch-v1/quote'&&req.method==='POST'){
@@ -307,3 +317,4 @@ export function createCommerceHandler({stripeFactory=stripeClient,supplierFactor
    }catch(e){return reply({error:/^[A-Z_]{1,80}$/.test(e.message||'')?e.message:'MERCHANDISE_UNAVAILABLE'},503);}
  }};
 }
+

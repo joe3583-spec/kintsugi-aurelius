@@ -1,5 +1,5 @@
-import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection} from './customization.mjs?approved-finishes-1';
-import {addToBag,readBag} from './bag.mjs?approved-finishes-1';
+import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection} from './customization.mjs?apparel-price-20270101';
+import {addToBag,readBag} from './bag.mjs?apparel-price-20270101';
 import {renderConcept} from './concept-previews.mjs?crest-original-1';
 import references from './supplier-references.mjs';
 const $=id=>document.getElementById(id);

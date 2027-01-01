@@ -33,7 +33,7 @@
           "color": "Black",
           "size": "S",
           "productionCostCents": 990,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -42,7 +42,7 @@
           "color": "Black",
           "size": "M",
           "productionCostCents": 990,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -51,7 +51,7 @@
           "color": "Black",
           "size": "L",
           "productionCostCents": 990,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -60,7 +60,7 @@
           "color": "Black",
           "size": "XL",
           "productionCostCents": 990,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -69,7 +69,7 @@
           "color": "Black",
           "size": "XXL",
           "productionCostCents": 1090,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -78,7 +78,7 @@
           "color": "Black",
           "size": "3XL",
           "productionCostCents": 1188,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -87,7 +87,7 @@
           "color": "White",
           "size": "S",
           "productionCostCents": 990,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -96,7 +96,7 @@
           "color": "White",
           "size": "M",
           "productionCostCents": 990,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -105,7 +105,7 @@
           "color": "White",
           "size": "L",
           "productionCostCents": 990,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -114,7 +114,7 @@
           "color": "White",
           "size": "XL",
           "productionCostCents": 990,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -123,7 +123,7 @@
           "color": "White",
           "size": "XXL",
           "productionCostCents": 1090,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -132,7 +132,7 @@
           "color": "White",
           "size": "3XL",
           "productionCostCents": 1188,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
@@ -175,7 +175,7 @@
           "color": "Black",
           "size": "S",
           "productionCostCents": 839,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -184,7 +184,7 @@
           "color": "Black",
           "size": "M",
           "productionCostCents": 839,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -193,7 +193,7 @@
           "color": "Black",
           "size": "L",
           "productionCostCents": 839,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -202,7 +202,7 @@
           "color": "Black",
           "size": "XL",
           "productionCostCents": 1081,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -211,7 +211,7 @@
           "color": "Black",
           "size": "XXL",
           "productionCostCents": 1081,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -220,7 +220,7 @@
           "color": "Black",
           "size": "3XL",
           "productionCostCents": 1081,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -229,7 +229,7 @@
           "color": "Dark Heather",
           "size": "S",
           "productionCostCents": 839,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -238,7 +238,7 @@
           "color": "Dark Heather",
           "size": "M",
           "productionCostCents": 839,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -247,7 +247,7 @@
           "color": "Dark Heather",
           "size": "L",
           "productionCostCents": 839,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -256,7 +256,7 @@
           "color": "Dark Heather",
           "size": "XL",
           "productionCostCents": 1081,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -265,7 +265,7 @@
           "color": "Dark Heather",
           "size": "XXL",
           "productionCostCents": 1081,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -274,7 +274,7 @@
           "color": "Dark Heather",
           "size": "3XL",
           "productionCostCents": 1081,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -283,7 +283,7 @@
           "color": "White",
           "size": "S",
           "productionCostCents": 598,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -292,7 +292,7 @@
           "color": "White",
           "size": "M",
           "productionCostCents": 598,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -301,7 +301,7 @@
           "color": "White",
           "size": "L",
           "productionCostCents": 598,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -310,7 +310,7 @@
           "color": "White",
           "size": "XL",
           "productionCostCents": 777,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -319,7 +319,7 @@
           "color": "White",
           "size": "XXL",
           "productionCostCents": 777,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -328,7 +328,7 @@
           "color": "White",
           "size": "3XL",
           "productionCostCents": 777,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -337,7 +337,7 @@
           "color": "Grey",
           "size": "S",
           "productionCostCents": 839,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -346,7 +346,7 @@
           "color": "Grey",
           "size": "M",
           "productionCostCents": 839,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -355,7 +355,7 @@
           "color": "Grey",
           "size": "L",
           "productionCostCents": 839,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -364,7 +364,7 @@
           "color": "Grey",
           "size": "XL",
           "productionCostCents": 1081,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -373,7 +373,7 @@
           "color": "Grey",
           "size": "XXL",
           "productionCostCents": 1081,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -382,7 +382,7 @@
           "color": "Grey",
           "size": "3XL",
           "productionCostCents": 1081,
-          "proposedRetailCents": 1999,
+          "proposedRetailCents": 2299,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
@@ -429,7 +429,7 @@
           "color": "Custom print background",
           "size": "S",
           "productionCostCents": 470,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -438,7 +438,7 @@
           "color": "Custom print background",
           "size": "M",
           "productionCostCents": 470,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -447,7 +447,7 @@
           "color": "Custom print background",
           "size": "L",
           "productionCostCents": 470,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -456,7 +456,7 @@
           "color": "Custom print background",
           "size": "XL",
           "productionCostCents": 470,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -465,7 +465,7 @@
           "color": "Custom print background",
           "size": "XXL",
           "productionCostCents": 470,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -474,7 +474,7 @@
           "color": "Custom print background",
           "size": "3XL",
           "productionCostCents": 470,
-          "proposedRetailCents": 1799,
+          "proposedRetailCents": 2099,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
@@ -535,7 +535,7 @@
           "color": "Black",
           "size": "S",
           "productionCostCents": 1990,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -544,7 +544,7 @@
           "color": "Black",
           "size": "M",
           "productionCostCents": 1990,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -553,7 +553,7 @@
           "color": "Black",
           "size": "L",
           "productionCostCents": 1990,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -562,7 +562,7 @@
           "color": "Black",
           "size": "XL",
           "productionCostCents": 1990,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -571,7 +571,7 @@
           "color": "Black",
           "size": "XXL",
           "productionCostCents": 1990,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -580,7 +580,7 @@
           "color": "White",
           "size": "S",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -589,7 +589,7 @@
           "color": "White",
           "size": "M",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -598,7 +598,7 @@
           "color": "White",
           "size": "L",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -607,7 +607,7 @@
           "color": "White",
           "size": "XL",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -616,7 +616,7 @@
           "color": "White",
           "size": "XXL",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -625,7 +625,7 @@
           "color": "Heather Grey",
           "size": "S",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -634,7 +634,7 @@
           "color": "Heather Grey",
           "size": "M",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -643,7 +643,7 @@
           "color": "Heather Grey",
           "size": "L",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -652,7 +652,7 @@
           "color": "Heather Grey",
           "size": "XL",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -661,7 +661,7 @@
           "color": "Heather Grey",
           "size": "XXL",
           "productionCostCents": 2090,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
@@ -708,7 +708,7 @@
           "color": "Black",
           "size": "S",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -717,7 +717,7 @@
           "color": "Black",
           "size": "M",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -726,7 +726,7 @@
           "color": "Black",
           "size": "L",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -735,7 +735,7 @@
           "color": "Black",
           "size": "XL",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -744,7 +744,7 @@
           "color": "Black",
           "size": "XXL",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -753,7 +753,7 @@
           "color": "White",
           "size": "S",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -762,7 +762,7 @@
           "color": "White",
           "size": "M",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -771,7 +771,7 @@
           "color": "White",
           "size": "L",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -780,7 +780,7 @@
           "color": "White",
           "size": "XL",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -789,7 +789,7 @@
           "color": "White",
           "size": "XXL",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -798,7 +798,7 @@
           "color": "Navy Blue",
           "size": "S",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -807,7 +807,7 @@
           "color": "Navy Blue",
           "size": "M",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -816,7 +816,7 @@
           "color": "Navy Blue",
           "size": "L",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -825,7 +825,7 @@
           "color": "Navy Blue",
           "size": "XL",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -834,7 +834,7 @@
           "color": "Navy Blue",
           "size": "XXL",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -843,7 +843,7 @@
           "color": "Gray",
           "size": "S",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -852,7 +852,7 @@
           "color": "Gray",
           "size": "M",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -861,7 +861,7 @@
           "color": "Gray",
           "size": "L",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -870,7 +870,7 @@
           "color": "Gray",
           "size": "XL",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -879,7 +879,7 @@
           "color": "Gray",
           "size": "XXL",
           "productionCostCents": 1027,
-          "proposedRetailCents": 3499,
+          "proposedRetailCents": 3799,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }
@@ -926,7 +926,7 @@
           "color": "Custom print background",
           "size": "S",
           "productionCostCents": 796,
-          "proposedRetailCents": 3299,
+          "proposedRetailCents": 3599,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -935,7 +935,7 @@
           "color": "Custom print background",
           "size": "M",
           "productionCostCents": 796,
-          "proposedRetailCents": 3299,
+          "proposedRetailCents": 3599,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -944,7 +944,7 @@
           "color": "Custom print background",
           "size": "L",
           "productionCostCents": 796,
-          "proposedRetailCents": 3299,
+          "proposedRetailCents": 3599,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -953,7 +953,7 @@
           "color": "Custom print background",
           "size": "XL",
           "productionCostCents": 796,
-          "proposedRetailCents": 3299,
+          "proposedRetailCents": 3599,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -962,7 +962,7 @@
           "color": "Custom print background",
           "size": "2XL",
           "productionCostCents": 796,
-          "proposedRetailCents": 3299,
+          "proposedRetailCents": 3599,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -971,7 +971,7 @@
           "color": "Custom print background",
           "size": "3XL",
           "productionCostCents": 796,
-          "proposedRetailCents": 3299,
+          "proposedRetailCents": 3599,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -980,7 +980,7 @@
           "color": "Custom print background",
           "size": "4XL",
           "productionCostCents": 796,
-          "proposedRetailCents": 3299,
+          "proposedRetailCents": 3599,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -989,7 +989,7 @@
           "color": "Custom print background",
           "size": "5XL",
           "productionCostCents": 796,
-          "proposedRetailCents": 3299,
+          "proposedRetailCents": 3599,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         },
@@ -998,7 +998,7 @@
           "color": "Custom print background",
           "size": "6XL",
           "productionCostCents": 796,
-          "proposedRetailCents": 3299,
+          "proposedRetailCents": 3599,
           "minimumQuantity": 1,
           "designSpecificationCode": null
         }

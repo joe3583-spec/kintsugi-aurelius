@@ -1,4 +1,4 @@
-import reference from './verified-products.mjs';
+import reference from './verified-products.mjs?apparel-price-20270101';
 export const collections=['Kintsugi','Crest','Statue'];
 export const garments=['tshirt','hoodie','sweatshirt'];
 export const FINISHES={

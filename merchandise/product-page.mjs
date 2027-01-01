@@ -1,6 +1,6 @@
 import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection} from './customization.mjs?shopping-3';
 import {addToBag,readBag} from './bag.mjs?shopping-3';
-import {renderConcept} from './concept-previews.mjs?display-1';
+import {renderConcept} from './concept-previews.mjs?crest-original-1';
 import references from './supplier-references.mjs';
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);

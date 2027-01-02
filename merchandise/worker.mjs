@@ -125,4 +125,18 @@ const commerceV1=createCommerceHandler();
 export default {async fetch(request,env,ctx){const path=new URL(request.url).pathname;if(path==='/merch-v1/health'&&request.method==='GET')return json({checkoutEnabled:false,verifiedVariants:0,legacyMappingsRetired:true,liveKeyConfigured:/^(rk|sk)_live_/.test(env.STRIPE_MERCH_LIVE_KEY||''),webhookConfigured:!!env.STRIPE_MERCH_WEBHOOK_SECRET,fulfillmentConfigured:false,dreamshipCredentialsConfigured:!!env.DREAMSHIP_API_KEY,printdoorsCredentialsConfigured:!!env.PRINTDOORS_API_KEY});if(path.startsWith('/merch-v1/'))return commerceV1.fetch(request,{...env,MERCH_LIVE_CHECKOUT_ENABLED:'false',MERCH_PRINTKK_FULFILLMENT_ENABLED:'false'});return legacy.fetch(request,env,ctx);}};
 
 
-export class MerchProductionQA extends WorkerEntrypoint {async fetch(){return new Response(null,{status:404});}async catalog(){return {dreamship:await dreamshipReadiness(this.env),printdoors:{credentialsConfigured:!!this.env.PRINTDOORS_API_KEY,authenticated:false},checkoutEnabled:false,productionEnabled:false};}}
+export class MerchProductionQA extends WorkerEntrypoint {
+ async fetch(){return new Response(null,{status:404});}
+ async catalog(batch=0){
+  const readiness=await dreamshipReadiness(this.env);
+  const base={dreamship:readiness,printdoors:{credentialsConfigured:!!this.env.PRINTDOORS_API_KEY,authenticated:false},checkoutEnabled:false,productionEnabled:false};
+  if(!readiness.authenticated||![1,2].includes(batch))return base;
+  // Fixed, non-billable QA fixtures taken from the authenticated Dreamship catalog.
+  const selected=batch===1?{itemId:718,variantId:10969,printArea:'11oz',name:'Black Accent Edge-to-Edge Mug, 11oz',retailCents:1299}:{itemId:9,variantId:380,printArea:'front',name:'Black Standard Hoodie, S',retailCents:3799};
+  const client=dreamshipClient(this.env);
+  let item,estimate,itemError,estimateError;
+  try{const value=await client.item(selected.itemId);item={id:value.id??value.item_id??null,name:value.name??value.title??null,availableKeys:Object.keys(value),decoration_type:value.decoration_type??value.decoration_types??null,print_areas:value.print_areas??null};}catch(e){itemError=/^DREAMSHIP_[A-Z0-9_]+$/.test(e.message)?e.message:'DREAMSHIP_UNAVAILABLE';}
+  try{estimate=await client.estimate({items:[{variantId:selected.variantId,quantity:1,printAreas:[{key:selected.printArea}]}],state:'MD',method:'economy'});}catch(e){estimateError=/^DREAMSHIP_[A-Z0-9_]+$/.test(e.message)?e.message:'DREAMSHIP_UNAVAILABLE';}
+  return {...base,selected,item,itemError,estimate,estimateError,nonBillable:true,orderSubmitted:false};
+ }
+}

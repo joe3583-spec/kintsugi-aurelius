@@ -35,7 +35,7 @@ export function dreamshipClient(env,{fetcher=(...args)=>fetch(...args)}={}){
   testMappedMugs(){
    reject(env.DREAMSHIP_NONBILLABLE_TEST_ENABLED==='true','DREAMSHIP_TEST_DISABLED');
    // Fixed supplier-saved products; no customer data, artwork override, or paid order path.
-   return request('orders/',{reference_id:'ka-test-mugs20270102',test_order:true,shipping_method:'economy',forty_eight_hour_fulfillment:false,address:{first_name:'QA',last_name:'Test',street1:'123 Market St',city:'San Francisco',state:'CA',zip:'94105',country:'US'},line_items:[{product_variant:46478761,quantity:1,reference_id:'ka-test-mugs20270102-kintsugi'},{product_variant:46478762,quantity:1,reference_id:'ka-test-mugs20270102-crest'}]});
+   return request('orders/',{reference_id:'ka-test-mugs20270102',test_order:true,shipping_method:'economy',forty_eight_hour_fulfillment:false,address:{first_name:'QA',last_name:'Test',street1:'123 Market St',city:'San Francisco',state:'CA',zip:'94105',country:'US',force_verified_delivery:true},line_items:[{product_variant:46478761,quantity:1,reference_id:'ka-test-mugs20270102-kintsugi'},{product_variant:46478762,quantity:1,reference_id:'ka-test-mugs20270102-crest'}]});
   },
   item(itemId){return request('items/'+id(itemId)+'/')},
   estimate({items,state,method='economy'}){

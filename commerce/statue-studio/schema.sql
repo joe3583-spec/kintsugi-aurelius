@@ -7,3 +7,21 @@ CREATE TABLE IF NOT EXISTS studio_payments(session_id TEXT PRIMARY KEY,artwork_i
 CREATE TABLE IF NOT EXISTS studio_revocations(payment_intent TEXT PRIMARY KEY,reason TEXT NOT NULL,created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS studio_events(id TEXT PRIMARY KEY,created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS studio_jobs(id TEXT PRIMARY KEY,artwork_id TEXT NOT NULL,photo_revision INTEGER NOT NULL,source_key TEXT NOT NULL,correction TEXT,state TEXT NOT NULL,created_at INTEGER NOT NULL,finished_at INTEGER,error TEXT,usage_json TEXT,result_key TEXT);
+
+-- Additive migration; execute before uploading the updated worker.
+CREATE TABLE IF NOT EXISTS studio_merchandise_selections (
+ artwork_id TEXT PRIMARY KEY REFERENCES studio_artworks(id) ON DELETE CASCADE,
+ products_json TEXT NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS studio_merch_preview_claims(
+ job_id TEXT PRIMARY KEY REFERENCES studio_jobs(id),
+ artwork_id TEXT NOT NULL UNIQUE REFERENCES studio_artworks(id),
+ day INTEGER NOT NULL,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents>0),
+ products_json TEXT NOT NULL,
+ created_at INTEGER NOT NULL,
+ approved_result_key TEXT,
+ approved_sha256 TEXT,
+ approved_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS studio_merch_preview_claims_day ON studio_merch_preview_claims(day);

@@ -2,7 +2,7 @@
 
 Not deployed. This is a test-only adapter, not an enabled fulfillment provider.
 Existing PrintKK mappings, Stripe settings, artwork, storefront, prices, tax,
-shipping charges, and digital commerce are unchanged. No money spent.
+shipping charges, and digital commerce are unchanged. No money spent. The price-only change is separately published on main.
 
 ## Observed in authenticated Kintsugi Aurelius Dreamship account
 
@@ -36,11 +36,17 @@ Blue, Red, Forest Green, Gold, Purple, pink and grays; do not expose colors
 or sizes without mapping exact IDs, availability and approved design files.
 Mug black accent is the required variant; do not substitute a different mug.
 
-Current storefront source on main lists hoodie $37.99 and mug $9.99; the
-earlier handoff's $34.99 hoodie differs from current published price. Do not
-change either source or live checkout. D1 currently has Kintsugi and Crest
-mug variants enabled at $9.99 plus existing shipping; Statue mug not enabled.
-No Dreamship mappings were enabled or existing checkout changed.
+**Owner approved new mug retail $12.99 on January 2, 2027.** Published
+storefront HTML and all three D1 mug mappings have been updated; regular
+hoodies stay $37.99. The public cart was verified at $12.99 merchandise,
+$11.81 existing PrintKK shipping, $24.80 before tax. Kintsugi and Crest
+mugs remain enabled on the existing supplier; Statue mug remains disabled.
+Do not change PrintKK's shipping or switch suppliers until Dreamship has
+passed live credential, no-cost fulfillment, artwork and billing checks.
+Dreamship has no saved payment method, no balance, and Automatic Billing
+Off. The correct Cloudflare sign-in was declined and creation of a
+persistent Dreamship API credential was blocked because encrypted
+credential storage was not available. No secret or Dreamship order created.
 
 ## Safe path to completion
 
@@ -71,7 +77,7 @@ No Dreamship mappings were enabled or existing checkout changed.
 
 ## Local verification
 
-`node --test merchandise/dreamship-qa.test.mjs` passed nine tests using
+`node --test merchandise/dreamship-qa.test.mjs` passed ten tests using
 mock API and Stripe fixtures, including actual existing Stripe verifyPaid
 logic against synthetic Stripe responses. No network order has been sent.
 Live Stripe payment, Dreamship authentication and fulfilled tracking have

@@ -69,5 +69,7 @@ export async function dispatchSandboxPaidOrder({stripe,order,sessionId,verifiedC
  // Compare server-side catalog selections, quantities and retail cents against Stripe-verified quote.
  const key=x=>JSON.stringify([x.sku,x.finish,x.color,x.size,x.quantity,x.retailCents]);
  check(Array.isArray(verifiedCatalogLines)&&verifiedCatalogLines.length===verified.quote.lines.length&&verifiedCatalogLines.every((x,i)=>key(x)===key(verified.quote.lines[i])),'DREAMSHIP_QUOTE_MISMATCH');
+ // Owner confirmed current standard mug and regular hoodie prices on 2027-01-02.
+ check(verifiedCatalogLines.every(x=>x.retailCents===(x.sku.endsWith('-mug')?1299:3799)),'DREAMSHIP_RETAIL_PRICE_NOT_APPROVED');
  return client.createTestOrder({referenceId:'ka-ds-qa-'+order.order_id,lines:verifiedCatalogLines});
 }

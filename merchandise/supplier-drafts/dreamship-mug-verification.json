@@ -41,14 +41,14 @@
     "Authorized Dreamship funding",
     "Customer notifications",
     "Personalized artwork generation",
-    "Production and tracking not verified",
+    "Real production/shipping and delivery of customer notifications not verified; mock test tracking now confirmed",
     "Implement and verify automatic signed Stripe live payment-to-Dreamship dispatch; test tracking and customer notifications"
   ],
   "nonBillableTest": {
     "id": 472327721,
     "reference": "ka-test-mugs20270102",
     "testOrder": true,
-    "status": "submitted",
+    "status": "fulfilled",
     "paidCents": 0,
     "quotedTotalCents": 2046,
     "duplicateLookup": "Exactly one order returned",
@@ -64,7 +64,15 @@
         "quantity": 1
       }
     ],
-    "trackingVerified": false
+    "trackingVerified": true,
+    "tracking": {
+      "carrier": "USPS",
+      "number": "TEST_TRACKING_NUMBER",
+      "status": "Delivered Complete",
+      "mock": true
+    },
+    "observedDashboardAt": "2027-01-02",
+    "note": "Existing API test order progressed through simulated fulfillment; no actual shipment or charge. Dashboard confirms both saved designs, one unit each, correct labels and $20.46 total estimate."
   },
   "fundingStatus": {
     "balanceCents": 0,
@@ -88,5 +96,22 @@
     ],
     "accountDisplay": "Vision to Motion sandbox",
     "note": "Manual QA comparison of verified test payment to previously submitted supplier test order, not an automatic paid-order dispatch. Zero tax in sandbox does not establish live tax configuration."
+  },
+  "dispatchImplementation": {
+    "commit": "3d8ce6d81342131235d5e4ec2ccac3c3c6907e",
+    "deployedWorkerVersion": "1ee81b1a-ec6d-46fb-ab02-ae293f7ad743",
+    "localTestsPassed": 26,
+    "liveCheckoutEnabled": false,
+    "productionEnabled": false,
+    "fundingBudgetCents": 0,
+    "verifiedRoutes": [
+      "health",
+      "closed catalog",
+      "disabled checkout",
+      "unsigned Stripe webhook rejected",
+      "unsigned Dreamship webhook rejected"
+    ],
+    "notificationDeliveryVerified": false,
+    "automaticRealSupplierWebhookToStripeTestVerified": false
   }
 }

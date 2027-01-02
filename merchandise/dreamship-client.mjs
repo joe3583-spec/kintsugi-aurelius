@@ -1,6 +1,7 @@
 // Dreamship API adapter: documented v1 endpoints. This release deliberately exposes only
 // authenticated catalog reads, non-billable estimates and explicitly flagged test orders.
 // No production write or payment operation is implemented; fail closed.
+import {mappedOrderPayload} from './dreamship-mugs.mjs';
 const BASE='https://api.dreamship.com/v1/';
 const reject=(condition,code)=>{if(!condition)throw Error(code)};
 const id=v=>{reject(Number.isSafeInteger(v)&&v>0,'DREAMSHIP_INVALID_ID');return v};
@@ -37,6 +38,12 @@ export function dreamshipClient(env,{fetcher=(...args)=>fetch(...args)}={}){
    // Fixed supplier-saved products; no customer data, artwork override, or paid order path.
    return request('orders/',{reference_id:'ka-test-mugs20270102',test_order:true,shipping_method:'economy',forty_eight_hour_fulfillment:false,address:{first_name:'QA',last_name:'Test',street1:'123 Market St',city:'San Francisco',state:'CA',zip:'94105',country:'US',force_verified_delivery:true},line_items:[{product_variant:46478761,quantity:1,reference_id:'ka-test-mugs20270102-kintsugi'},{product_variant:46478762,quantity:1,reference_id:'ka-test-mugs20270102-crest'}]});
   },
+  submitMappedMugs(input){
+   // The handler must first verify Stripe payment, reserve an authorized Dreamship budget,
+   // and atomically claim the order. This second gate remains off until verified funding.
+   reject(env.MERCH_DREAMSHIP_FULFILLMENT_ENABLED==='true'&&env.MERCH_DREAMSHIP_FUNDING_AUTHORIZED==='true'&&env.MERCH_DREAMSHIP_SHIPPING_VERIFIED==='true','DREAMSHIP_PRODUCTION_DISABLED');
+   return request('orders/',mappedOrderPayload(input));
+  },
   item(itemId){return request('items/'+id(itemId)+'/')},
   estimate({items,state,method='economy'}){
    reject(typeof state==='string'&&/^[A-Z]{2}$/.test(state),'DREAMSHIP_INVALID_STATE');
@@ -65,3 +72,4 @@ export async function dreamshipReadiness(env,{factory=dreamshipClient}={}){
  try{const d=await factory(env).items();return {supplier:'Dreamship',credentialsConfigured:true,authenticated:!!d&&typeof d==='object',productionEnabled:false};}
  catch(e){return {supplier:'Dreamship',credentialsConfigured:true,authenticated:false,error:/^DREAMSHIP_[A-Z0-9_]+$/.test(e.message)?e.message:'DREAMSHIP_UNAVAILABLE',productionEnabled:false};}
 }
+

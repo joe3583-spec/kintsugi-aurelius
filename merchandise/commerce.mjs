@@ -97,7 +97,7 @@ export function stripeClient(key,{fetcher=fetch,live=true}={}){
  lines:s=>api('GET','/checkout/sessions/'+id(s)+'/line_items?limit=100&expand%5B%5D=data.price.product'),
  intent:p=>api('GET','/payment_intents/'+id(p)+'?expand%5B%5D=latest_charge')};
 }
-export async function createCheckout(db,stripe,input,{live=true}={}){
+export async function createCheckout(db,stripe,input,{live=true,resolver=resolveCart,dreamship=false}={}){
  require(input&&typeof input.requestKey==='string'&&SHA.test(input.requestKey),'REQUEST_KEY_REQUIRED');
  const request_hash=await hash(input.requestKey);
  let existing=await first(db,'SELECT * FROM ka_merch_v1_orders WHERE request_hash=?',request_hash);
@@ -106,18 +106,21 @@ export async function createCheckout(db,stripe,input,{live=true}={}){
   require(matches(JSON.parse(existing.request_json),input.items),'REQUEST_KEY_CONFLICT');
   require(!['session_creating','session_unknown'].includes(existing.status)||Date.now()/1000-existing.created_at<22*3600,'CHECKOUT_RETRY_EXPIRED');
   require(!['checkout_expired','checkout_failed','supplier_paid','supplier_review','supplier_payment_unknown','supplier_create_unknown'].includes(existing.status),'CHECKOUT_NOT_OPEN');
+  if(dreamship)require(JSON.parse(existing.quote_json).provider==='dreamship','REQUEST_KEY_CONFLICT');
   if(existing.checkout_url&&existing.stripe_session_id){require(existing.status==='checkout_open','CHECKOUT_NOT_OPEN');return {...safeStatus(existing),url:existing.checkout_url};}
   q=JSON.parse(existing.quote_json);
  }else{
-  q=await resolveCart(db,input.items);
+  q=await resolver(db,input.items);
   const id=crypto.randomUUID();
   await run(db,'INSERT OR IGNORE INTO ka_merch_v1_orders (order_id,request_hash,request_json,quote_json,status) VALUES (?,?,?,?,?)',id,request_hash,fn(input.items),fn(q),'session_creating');
   existing=await first(db,'SELECT * FROM ka_merch_v1_orders WHERE request_hash=?',request_hash);
   require(existing&&matches(JSON.parse(existing.request_json),input.items),'REQUEST_KEY_CONFLICT');
   q=JSON.parse(existing.quote_json);
  }
+ // Keep historical supplier funding distinct from Dreamship. Reject an old request key.
+ if(dreamship)require(q.provider==='dreamship','REQUEST_KEY_CONFLICT');
  // Reserve the maximum supplier charge BEFORE allowing Stripe payment.
- await run(db,"INSERT OR IGNORE INTO ka_merch_v1_reservations(order_id,amount_cents,state) SELECT ?,?,'held' WHERE ? + COALESCE((SELECT SUM(amount_cents) FROM ka_merch_v1_reservations WHERE state IN ('held','consumed')),0)<=COALESCE((SELECT budget_cents FROM ka_merch_v1_funding WHERE id=1),0)",existing.order_id,q.maxLanded,q.maxLanded);
+ await run(db,dreamship?"INSERT OR IGNORE INTO ka_merch_v1_reservations(order_id,amount_cents,state) SELECT ?,?,'held' WHERE ? + COALESCE((SELECT SUM(r.amount_cents) FROM ka_merch_v1_reservations r JOIN ka_merch_v1_orders o ON o.order_id=r.order_id WHERE r.state IN ('held','consumed') AND json_extract(o.quote_json,'$.provider')='dreamship'),0)<=COALESCE((SELECT budget_cents FROM ka_merch_dreamship_funding WHERE id=1),0)":"INSERT OR IGNORE INTO ka_merch_v1_reservations(order_id,amount_cents,state) SELECT ?,?,'held' WHERE ? + COALESCE((SELECT SUM(amount_cents) FROM ka_merch_v1_reservations WHERE state IN ('held','consumed')),0)<=COALESCE((SELECT budget_cents FROM ka_merch_v1_funding WHERE id=1),0)",existing.order_id,q.maxLanded,q.maxLanded);
  const reservation=await first(db,"SELECT amount_cents,state FROM ka_merch_v1_reservations WHERE order_id=?",existing.order_id);
  require(reservation?.state==='held'&&reservation.amount_cents===q.maxLanded,'WALLET_CAPACITY_UNAVAILABLE');
  const s=await stripe.create(existing,q);
@@ -317,4 +320,5 @@ export function createCommerceHandler({stripeFactory=stripeClient,supplierFactor
    }catch(e){return reply({error:/^[A-Z_]{1,80}$/.test(e.message||'')?e.message:'MERCHANDISE_UNAVAILABLE'},503);}
  }};
 }
+
 

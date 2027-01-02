@@ -129,9 +129,9 @@ export class PrintKKCatalogQA extends WorkerEntrypoint {
 }
 
 
-import {createCommerceHandler} from './commerce.mjs';
-const commerceV1=createCommerceHandler();
-export default {async fetch(request,env,ctx){const path=new URL(request.url).pathname;if(path==='/merch-v1/health'&&request.method==='GET')return json({checkoutEnabled:false,verifiedVariants:0,legacyMappingsRetired:true,liveKeyConfigured:/^(rk|sk)_live_/.test(env.STRIPE_MERCH_LIVE_KEY||''),webhookConfigured:!!env.STRIPE_MERCH_WEBHOOK_SECRET,fulfillmentConfigured:false,dreamshipCredentialsConfigured:!!env.DREAMSHIP_API_KEY,printdoorsCredentialsConfigured:printdoorsConfigured(env),printdoorsAdapterInstalled:true});if(path.startsWith('/merch-v1/'))return commerceV1.fetch(request,{...env,MERCH_LIVE_CHECKOUT_ENABLED:'false',MERCH_PRINTKK_FULFILLMENT_ENABLED:'false'});return legacy.fetch(request,env,ctx);}};
+import {createDreamshipCommerce} from './dreamship-commerce.mjs';
+const commerceV1=createDreamshipCommerce();
+export default {async fetch(request,env,ctx){const path=new URL(request.url).pathname;if(path.startsWith('/merch-v1/'))return commerceV1.fetch(request,env);return legacy.fetch(request,env,ctx);}};
 
 
 export class MerchProductionQA extends WorkerEntrypoint {
@@ -154,3 +154,4 @@ export class MerchProductionQA extends WorkerEntrypoint {
   return {...base,selected,item,itemError,estimate,estimateError,nonBillable:true,orderSubmitted:false};
  }
 }
+

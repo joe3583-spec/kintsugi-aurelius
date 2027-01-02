@@ -127,6 +127,11 @@ export default {async fetch(request,env,ctx){const path=new URL(request.url).pat
 
 export class MerchProductionQA extends WorkerEntrypoint {
  async fetch(){return new Response(null,{status:404});}
+ async testMugs(submit=false){
+  const client=dreamshipClient({...this.env,DREAMSHIP_NONBILLABLE_TEST_ENABLED:'true'}),reference='ka-test-mugs20270102';
+  const safe=o=>({id:o.id,reference_id:o.reference_id,test_order:o.test_order,status:o.status,total_cost:o.total_cost,line_items:(o.line_items||[]).map(l=>({id:l.id,product_variant:typeof l.product_variant==='object'?l.product_variant?.id:l.product_variant,quantity:l.quantity,status:l.status,reference_id:l.reference_id})),trackings:(o.trackings||[]).map(t=>({id:t.id,tracking_number:t.tracking_number,carrier:t.carrier}))});
+  try{const existing=await client.ordersByReference(reference);if(!Array.isArray(existing.results))throw Error('DREAMSHIP_LOOKUP_INVALID');if(existing.results.length>0)return {nonBillable:true,reused:true,orders:existing.results.map(safe)};if(!submit)return {nonBillable:true,orders:[]};const result=await client.testMappedMugs();return {nonBillable:true,submitted:true,order:safe(result)};}catch(e){return {nonBillable:true,error:/^DREAMSHIP_[A-Z0-9_]+$/.test(e.message)?e.message:'DREAMSHIP_UNAVAILABLE'};}
+ }
  async catalog(batch=0){
   const readiness=await dreamshipReadiness(this.env);
   const base={dreamship:readiness,printdoors:{credentialsConfigured:!!this.env.PRINTDOORS_API_KEY,authenticated:false},checkoutEnabled:false,productionEnabled:false};

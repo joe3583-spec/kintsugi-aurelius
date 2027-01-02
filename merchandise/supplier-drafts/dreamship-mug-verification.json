@@ -1,0 +1,47 @@
+{
+  "verifiedAt": "2027-01-02",
+  "provider": "Dreamship",
+  "itemId": 718,
+  "itemVariantId": 10969,
+  "color": "Black Accent",
+  "size": "11oz",
+  "method": "Dye sublimation",
+  "area": {
+    "key": "11oz",
+    "width": 2742,
+    "height": 1155,
+    "dpi": 300
+  },
+  "productionCents": 579,
+  "shippingCents": 519,
+  "landedCents": 1148,
+  "retailCents": 1599,
+  "accountFundingVerified": false,
+  "liveCheckoutEnabled": false,
+  "proof": "Supplier designer confirmed green 300 DPI indicator and left/right/front mockups; original existing layout fitted proportionally to 1155 px height; mirrored existing fracture-only edge strips extend width, preserving logo scale, position and proportions. DPI is output template metadata, not additional native detail.",
+  "designs": [
+    {
+      "sku": "kintsugi-mug",
+      "productId": 10270940,
+      "productVariantId": 46478761,
+      "version": 1,
+      "originalSha256": "39b226941817c4a6318fcc740d392533bd34e5aa6efa9dcbcf24bb3554c33ae5",
+      "productionSha256": "3f3eb8f4124743c818aa4e5d3f71b5687ea45b39cc793c0fdb3d5375f70de8e5"
+    },
+    {
+      "sku": "crest-mug",
+      "productId": 10270941,
+      "productVariantId": 46478762,
+      "version": 1,
+      "originalSha256": "c69a1dde6efd1ddbe1c0f07b35cc8415e2825ac3d07bc3f301d9ca0ee606e880",
+      "productionSha256": "6c9781f74bbb4b8ecc0b62ad7d8aef2eb1525a3515116865a612dc9ef4729c17"
+    }
+  ],
+  "remaining": [
+    "Non-billable saved-product order",
+    "Verified Stripe payment-to-supplier flow",
+    "Authorized Dreamship funding",
+    "Customer notifications",
+    "Personalized artwork generation"
+  ]
+}

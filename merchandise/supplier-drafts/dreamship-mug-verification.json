@@ -38,11 +38,11 @@
     }
   ],
   "remaining": [
-    "Verified Stripe payment-to-supplier flow",
     "Authorized Dreamship funding",
     "Customer notifications",
     "Personalized artwork generation",
-    "Production and tracking not verified"
+    "Production and tracking not verified",
+    "Implement and verify automatic signed Stripe live payment-to-Dreamship dispatch; test tracking and customer notifications"
   ],
   "nonBillableTest": {
     "id": 472327721,
@@ -70,5 +70,23 @@
     "balanceCents": 0,
     "paymentMethods": 0,
     "automaticBilling": false
+  },
+  "stripeSandboxTest": {
+    "verified": true,
+    "livemode": false,
+    "subtotalCents": 3198,
+    "shippingCents": 1038,
+    "taxCents": 0,
+    "totalCents": 4236,
+    "verifiedChecks": [
+      "Stripe Checkout paid and complete",
+      "payment intent succeeded; charge paid, not refunded or disputed",
+      "verified currency, total, line item quantities and unit prices",
+      "automatic tax completed in sandbox",
+      "shipping address fields present",
+      "matches existing Dreamship test order 472327721, both product variants and quantities"
+    ],
+    "accountDisplay": "Vision to Motion sandbox",
+    "note": "Manual QA comparison of verified test payment to previously submitted supplier test order, not an automatic paid-order dispatch. Zero tax in sandbox does not establish live tax configuration."
   }
 }

@@ -5,7 +5,7 @@ import {sandboxPage} from './sandbox-page.mjs';
 import {productOptions, quoteCart, fulfillmentDryRun} from './customization.mjs';
 const collections=['All-Over Ink Edition','Kintsugi Collection','Crest Collection','Kintsugi Yourself Collection'];
 const baseTypes=['notebook','mug','tshirt','sweatshirt','hoodie'];
-const group=(prefix,collection,types)=>types.map(type=>({sku:prefix+'-'+type,collection,type,supplier:['mug','hoodie'].includes(type)?'Dreamship':'PrintDoors',status:'verification_pending',purchasable:false,approvedArtwork:null}));
+const group=(prefix,collection,types)=>types.map(type=>({sku:prefix+'-'+type,collection,type,supplier:['mug','hoodie'].includes(type)?'Dreamship':'PrintDoors',status:'verification_pending',purchasable:false,approvedArtwork:null,...(type==='mug'?{retailCents:prefix==='statue'?1999:1599,priceStatus:'planned',shippingAdditional:true}:{})}));
 export const catalog=[...group('kintsugi',collections[1],baseTypes),...group('crest',collections[2],baseTypes),...group('statue',collections[3],baseTypes),...['crest-fitted-cap','crest-wordmark-fitted-cap','crest-ka-fitted-cap'].map(sku=>({sku,collection:collections[2],type:'fitted-cap',supplier:'PrintDoors',status:'verification_pending',purchasable:false})),...['ink-sleeve-hoodie','ink-sleeve-crewneck'].map(sku=>({sku,collection:collections[0],type:sku.endsWith('hoodie')?'hoodie':'sweatshirt',supplier:'PrintDoors',status:'verification_pending',purchasable:false}))];
 const headers = {'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const json = (data, status=200, extra={}) => new Response(JSON.stringify(data),{status,headers:{...headers,...extra}});
@@ -132,7 +132,7 @@ export class MerchProductionQA extends WorkerEntrypoint {
   const base={dreamship:readiness,printdoors:{credentialsConfigured:!!this.env.PRINTDOORS_API_KEY,authenticated:false},checkoutEnabled:false,productionEnabled:false};
   if(!readiness.authenticated||![1,2].includes(batch))return base;
   // Fixed, non-billable QA fixtures taken from the authenticated Dreamship catalog.
-  const selected=batch===1?{itemId:718,variantId:10969,printArea:'11oz',name:'Black Accent Edge-to-Edge Mug, 11oz',retailCents:1299}:{itemId:9,variantId:380,printArea:'front',name:'Black Standard Hoodie, S',retailCents:3799};
+  const selected=batch===1?{itemId:718,variantId:10969,printArea:'11oz',name:'Black Accent Edge-to-Edge Mug, 11oz',retailCents:1599}:{itemId:9,variantId:380,printArea:'front',name:'Black Standard Hoodie, S',retailCents:3799};
   const client=dreamshipClient(this.env);
   let item,estimate,itemError,estimateError;
   try{const value=await client.item(selected.itemId);item={id:value.id??value.item_id??null,name:value.name??value.title??null,availableKeys:Object.keys(value),decoration_type:value.decoration_type??value.decoration_types??null,print_areas:value.print_areas??null};}catch(e){itemError=/^DREAMSHIP_[A-Z0-9_]+$/.test(e.message)?e.message:'DREAMSHIP_UNAVAILABLE';}

@@ -22,11 +22,11 @@ function lines(items,test=false){
   return {item_variant:id(x.variantId),quantity:x.quantity,print_areas};
  });
 }
-export function dreamshipClient(env,{fetcher=fetch}={}){
+export function dreamshipClient(env,{fetcher=(...args)=>fetch(...args)}={}){
  const key=env.DREAMSHIP_API_KEY;reject(typeof key==='string'&&key.length>10,'DREAMSHIP_KEY_MISSING');
  async function request(path,body){
-  const r=await fetcher(BASE+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+key,Accept:'application/json',...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),redirect:'error',signal:AbortSignal.timeout(15000)});
-  reject(r.ok,'DREAMSHIP_HTTP_'+r.status);return await r.json();
+  let r;try{r=await fetcher(BASE+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+key,Accept:'application/json',...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),redirect:'error',signal:AbortSignal.timeout(15000)});}catch(e){const m=String(e?.message||'');throw Error(e?.name==='TimeoutError'||e?.name==='AbortError'?'DREAMSHIP_TIMEOUT':/illegal invocation/i.test(m)?'DREAMSHIP_RUNTIME_INVOCATION':/redirect/i.test(m)?'DREAMSHIP_REDIRECT':/header|byte|character/i.test(m)?'DREAMSHIP_HEADER_INVALID':'DREAMSHIP_NETWORK_ERROR');}
+  reject(r.ok,'DREAMSHIP_HTTP_'+r.status);try{return await r.json()}catch{throw Error('DREAMSHIP_RESPONSE_INVALID')}
  }
  return {
   items(){return request('items/?limit=1')},

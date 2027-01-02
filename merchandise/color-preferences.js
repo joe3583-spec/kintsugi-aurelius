@@ -1,7 +1,7 @@
 import {COLORS} from './product-colors/render.mjs?colors-4';
 import {renderConcept} from './concept-previews.mjs?hardcover-20270102';
 
-for(const card of document.querySelectorAll('[data-sku]')){
+for(const card of document.querySelectorAll('[data-sku]:not([data-static-preview])')){
  const select=card.querySelector('[data-artwork-background]'),sku=card.dataset.sku,collection=card.dataset.collection,type=sku.slice(collection.length+1);
  // Accessories retain background previews. All Crest cards use the same exact artwork as their detail page.
  if(!select&&collection!=='Crest')continue;

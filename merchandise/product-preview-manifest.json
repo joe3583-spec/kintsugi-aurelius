@@ -506,6 +506,20 @@
         "immediatePreviewEnabled": true,
         "productionEnabled": false
       }
+    },
+    {
+      "sku": "crest-fitted-cap",
+      "preview": "merchandise/previews/crest-fitted-cap.webp",
+      "previewKind": "design_concept",
+      "picturedColor": "Black",
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
+      "plannedMethod": "embroidery",
+      "printMethodVerified": false,
+      "retailPriceCents": null,
+      "productionEnabled": false
     }
   ]
 }

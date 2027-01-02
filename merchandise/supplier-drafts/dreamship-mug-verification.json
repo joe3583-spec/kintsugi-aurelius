@@ -38,10 +38,37 @@
     }
   ],
   "remaining": [
-    "Non-billable saved-product order",
     "Verified Stripe payment-to-supplier flow",
     "Authorized Dreamship funding",
     "Customer notifications",
-    "Personalized artwork generation"
-  ]
+    "Personalized artwork generation",
+    "Production and tracking not verified"
+  ],
+  "nonBillableTest": {
+    "id": 472327721,
+    "reference": "ka-test-mugs20270102",
+    "testOrder": true,
+    "status": "submitted",
+    "paidCents": 0,
+    "quotedTotalCents": 2046,
+    "duplicateLookup": "Exactly one order returned",
+    "lineItems": [
+      {
+        "id": 571779346,
+        "variant": 46478761,
+        "quantity": 1
+      },
+      {
+        "id": 571779347,
+        "variant": 46478762,
+        "quantity": 1
+      }
+    ],
+    "trackingVerified": false
+  },
+  "fundingStatus": {
+    "balanceCents": 0,
+    "paymentMethods": 0,
+    "automaticBilling": false
+  }
 }

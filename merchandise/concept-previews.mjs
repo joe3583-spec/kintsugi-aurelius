@@ -13,6 +13,7 @@ const CREST_PLACEMENT={
 };
 
 export function conceptSource(sku){
+  if(sku==='ink-sleeve-hoodie'||sku==='ink-sleeve-crewneck')return {collection:'All-Over Ink',type:sku==='ink-sleeve-hoodie'?'hoodie':'sweatshirt',path:`previews/${sku}.webp`,overlay:null,placement:null};
   const [collection,...parts]=String(sku).split('-'),type=parts.join('-');
   if(!COLLECTIONS.includes(collection)||!TYPES.includes(type))throw Error('Unknown product concept');
   const overlay=collection==='crest';

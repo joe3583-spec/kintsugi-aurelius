@@ -46,3 +46,12 @@ test('each supplier swatch renders on fabric while preserving gold pixels',()=>{
  for(let i=0;i<rgba.length;i+=4){rgba[i]=rgba[i+1]=rgba[i+2]=25;rgba[i+3]=255;}const gold=(50*w+50)*4;rgba.set([230,155,20,255],gold);
  for(const key of Object.keys(GARMENT_SWATCHES)){const out=recolorProduct({rgba,width:w,height:h,collection:'Kintsugi',type:'hoodie'},key);assert.deepEqual([...out.slice(gold,gold+4)],[230,155,20,255]);assert.notDeepEqual([...out.slice(12200,12204)],[25,25,25,255]);}
 });
+
+import {conceptSource} from './concept-previews.mjs';
+test('All-Over Ink uses original approved mockups and full coverage only, with nine preview colors and verified catalog sizes',()=>{
+ for(const [sku,garment,cents,sizes] of [['ink-sleeve-hoodie','hoodie',3799,7],['ink-sleeve-crewneck','sweatshirt',3599,9]]){
+ const opts=productOptions(sku);assert.equal(opts.collection,'All-Over Ink');assert.equal(opts.garment,garment);assert.equal(opts.products.length,1);const p=opts.products[0];assert.equal(p.finish,'sublimation');assert.equal(p.methodVerified,false);assert.equal(colorsFor(p).length,9);assert.equal(variantsFor(p,'Burgundy').length,sizes);assert.equal(conceptSource(sku).path,'previews/'+sku+'.webp');assert.equal(conceptSource(sku).overlay,null);
+ for(const color of colorsFor(p)){const q=resolveSelection({sku,finish:'sublimation',color,size:'S',quantity:1});assert.equal(q.unitPriceCents,cents);assert.equal(q.purchasable,false);assert.match(q.artworkPlacement.printArea,/KINTSUGI and AURELIUS/);assert.ok(COLORS[previewColorFor(p,color)]);assert.equal(fulfillmentDryRun([q.selection]).orderPayload,null);}
+ assert.throws(()=>resolveSelection({sku,finish:'dtg',color:'Black',size:'S',quantity:1}));
+ }
+});

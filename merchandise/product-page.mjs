@@ -1,6 +1,6 @@
-import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection,previewColorFor} from './customization.mjs?supplier-colors-20270102';
-import {addToBag,readBag} from './bag.mjs?supplier-colors-20270102';
-import {renderConcept} from './concept-previews.mjs?supplier-colors-20270102';
+import {productOptions,FINISHES,colorsFor,variantsFor,resolveSelection,previewColorFor} from './customization.mjs?ink-options-20270102';
+import {addToBag,readBag} from './bag.mjs?ink-options-20270102';
+import {renderConcept} from './concept-previews.mjs?ink-options-20270102';
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
 const names={tshirt:'T-Shirt',hoodie:'Hoodie',sweatshirt:'Crewneck Sweatshirt'};
@@ -56,7 +56,7 @@ function update(){
 }
 try{
  config=productOptions(new URL(location.href).searchParams.get('sku'));
- $('collection').textContent=`The ${config.collection} Collection`;$('title').textContent=`${config.collection} ${names[config.garment]}`;document.title=$('title').textContent+' | Kintsugi Aurelius';
+ $('collection').textContent=config.collection==='All-Over Ink'?'All-Over Ink Edition':`The ${config.collection} Collection`;$('title').textContent=`${config.collection} ${names[config.garment]}`;document.title=$('title').textContent+' | Kintsugi Aurelius';
  options($('finish'),config.products.map(p=>({value:p.finish,label:`${FINISHES[p.finish].name} — ${FINISHES[p.finish].method}${p.methodVerified?'':' (planned; verification pending)'}`})),'dtg');
  $('finish').addEventListener('change',updateColors);$('color').addEventListener('change',updateSizes);$('size').addEventListener('change',update);$('quantity').addEventListener('input',update);
  $('options').addEventListener('submit',e=>{
@@ -67,7 +67,7 @@ try{
  for(const [id,f]of Object.entries(FINISHES)){
   if(!['dtg','sublimation'].includes(id))continue;
   const article=document.createElement('article'),h=document.createElement('h3'),desc=document.createElement('p'),status=document.createElement('p');
-  h.textContent=f.name+' — '+f.method;desc.textContent=f.description;const candidate=config.products.find(p=>p.finish===id);status.textContent=candidate?candidate.methodNote:'Unavailable for this garment.';
+  h.textContent=f.name+' — '+f.method;desc.textContent=f.description;const candidate=config.products.find(p=>p.finish===id);status.textContent=candidate?candidate.methodNote:config.collection==='All-Over Ink'?'Unavailable for this design: the artwork covers the body and both sleeves.':'Unavailable for this garment.';
   article.append(h,desc,status);$('comparison').append(article);
  }
  $('enlarge').addEventListener('click',()=>{if(!source)return;const dialog=document.createElement('dialog');dialog.className='product-preview-dialog';const close=document.createElement('button');close.type='button';close.textContent='Close preview';const full=new Image();full.src=source instanceof HTMLCanvasElement?source.toDataURL('image/png'):source.src;full.alt=source.getAttribute('aria-label')||source.alt;dialog.append(close,full);document.body.append(dialog);close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{dialog.remove();$('enlarge').focus();});dialog.showModal();});

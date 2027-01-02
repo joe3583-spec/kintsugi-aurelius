@@ -472,6 +472,40 @@
       },
       "catalogColorObserved": true,
       "printMethodVerified": false
+    },
+    {
+      "sku": "ink-sleeve-hoodie",
+      "preview": "merchandise/previews/ink-sleeve-hoodie.webp",
+      "previewKind": "design_concept",
+      "picturedColor": "Black",
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": true,
+        "productionEnabled": false
+      }
+    },
+    {
+      "sku": "ink-sleeve-crewneck",
+      "preview": "merchandise/previews/ink-sleeve-crewneck.webp",
+      "previewKind": "design_concept",
+      "picturedColor": "Black",
+      "stockVerified": false,
+      "checkoutEnabled": false,
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
+      "artworkBackgroundCustomization": {
+        "default": "black",
+        "status": "reviewed-layers-and-print-template-required",
+        "supportedColors": [],
+        "immediatePreviewEnabled": true,
+        "productionEnabled": false
+      }
     }
   ]
 }

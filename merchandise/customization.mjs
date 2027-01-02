@@ -8,6 +8,8 @@ export const FINISHES={
  embroidery:{name:'Signature Stitched Finish',method:'Embroidery',description:'Thread stitched directly into fabric. Available only after specific garment and stitch proof verification.'}
 };
 export function productOptions(sku){
+ const inkGarment=sku==='ink-sleeve-hoodie'?'hoodie':sku==='ink-sleeve-crewneck'?'sweatshirt':null;
+ if(inkGarment){const products=PRODUCTS.filter(p=>p.garment===inkGarment&&p.finish==='sublimation').map(p=>({...p,methodVerified:false,methodNote:'All-Over Ink requires full-coverage dye sublimation, including both sleeves. Exact print method, sleeve lettering placement and final proof must be confirmed before ordering.'}));return {sku,collection:'All-Over Ink',garment:inkGarment,products,salesEnabled:false,ownerSalesApproved:true};}
  const match=/^(kintsugi|crest|statue)-(tshirt|hoodie|sweatshirt)$/.exec(sku||'');
  if(!match)throw Error('INVALID_PRODUCT');
  return {sku,collection:collections.find(c=>c.toLowerCase()===match[1]),garment:match[2],products:PRODUCTS.filter(p=>p.garment===match[2]),salesEnabled:false,ownerSalesApproved:true};
@@ -24,7 +26,7 @@ export function resolveSelection(input){
  if(!Number.isInteger(input.quantity)||input.quantity<Math.max(1,v.minimumQuantity)||input.quantity>99)throw Error('INVALID_QUANTITY');
  const blockers=['SUPPLIER_VARIANT_AND_ORDER_ACCESS_PENDING','PRODUCTION_ARTWORK_AND_PLACEMENT_PENDING','DESIGN_SPECIFICATION_PENDING','DESTINATION_SHIPPING_QUOTE_PENDING','LIVE_PAYMENT_AND_FULFILLMENT_VERIFICATION_PENDING','TAX_CONFIGURATION_UNCONFIRMED'];
  if(!p.methodVerified)blockers.push('PRINT_METHOD_CONFIRMATION_PENDING');
- return {selection:{sku:input.sku,finish:p.finish,color:input.color,size:v.size,quantity:input.quantity},supplier:p.supplier,productCode:p.productCode,productId:p.productId,variantId:null,designSpecificationCode:null,supplierColor:v.supplierColor,supplierSize:v.supplierSize,methodVerified:p.methodVerified,artworkPlacement:{collection:options.collection,background:input.color,printArea:p.colorKind==='printed-background'?'All-over concept':'Front bounded print concept',printAreaCode:null,imageId:null,approved:false},fabric:p.fabric,fabricWeightGsm:p.fabricWeightGsm,productionNote:p.productionNote,shippingNote:p.shippingNote,unitPriceCents:v.proposedRetailCents,subtotalCents:v.proposedRetailCents*input.quantity,productionCostCents:null,priceStatus:'proposal',currency:'usd',purchasable:false,productionSubmitted:false,blockers};
+ return {selection:{sku:input.sku,finish:p.finish,color:input.color,size:v.size,quantity:input.quantity},supplier:p.supplier,productCode:p.productCode,productId:p.productId,variantId:null,designSpecificationCode:null,supplierColor:v.supplierColor,supplierSize:v.supplierSize,methodVerified:p.methodVerified,artworkPlacement:{collection:options.collection,background:input.color,printArea:options.collection==='All-Over Ink'?'Full coverage, including both sleeves; KINTSUGI and AURELIUS lettering':p.colorKind==='printed-background'?'All-over concept':'Front bounded print concept',printAreaCode:null,imageId:null,approved:false},fabric:p.fabric,fabricWeightGsm:p.fabricWeightGsm,productionNote:p.productionNote,shippingNote:p.shippingNote,unitPriceCents:v.proposedRetailCents,subtotalCents:v.proposedRetailCents*input.quantity,productionCostCents:null,priceStatus:'proposal',currency:'usd',purchasable:false,productionSubmitted:false,blockers};
 }
 export function quoteCart(items){
  if(!Array.isArray(items)||items.length<1||items.length>30)throw Error('INVALID_CART');

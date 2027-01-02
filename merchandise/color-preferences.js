@@ -1,5 +1,5 @@
 import {COLORS} from './product-colors/render.mjs?colors-4';
-import {renderConcept} from './concept-previews.mjs?crest-original-1';
+import {renderConcept} from './concept-previews.mjs?hardcover-20270102';
 
 for(const card of document.querySelectorAll('[data-sku]')){
  const select=card.querySelector('[data-artwork-background]'),sku=card.dataset.sku,collection=card.dataset.collection,type=sku.slice(collection.length+1);

@@ -4,7 +4,7 @@
   "products": [
     {
       "sku": "kintsugi-notebook",
-      "preview": "merchandise/previews/kintsugi-notebook-1254.webp",
+      "preview": "merchandise/previews/kintsugi-hardcover-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
       "stockVerified": false,
@@ -126,7 +126,7 @@
     },
     {
       "sku": "crest-notebook",
-      "preview": "merchandise/previews/crest-notebook-1254.webp",
+      "preview": "merchandise/previews/crest-hardcover-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
       "stockVerified": false,
@@ -248,7 +248,7 @@
     },
     {
       "sku": "statue-notebook",
-      "preview": "merchandise/previews/statue-notebook-1254.webp",
+      "preview": "merchandise/previews/statue-hardcover-1254.webp",
       "previewKind": "design_concept",
       "picturedColor": "Black",
       "stockVerified": false,

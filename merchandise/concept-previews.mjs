@@ -18,7 +18,7 @@ export function conceptSource(sku){
   const overlay=collection==='crest';
   return {
     collection:collection[0].toUpperCase()+collection.slice(1),type,
-    path:overlay?(type==='sweatshirt'?'product-colors/crest-sweatshirt-base.webp':`previews/kintsugi-${type}-1254.webp`):collection==='statue'?`product-colors/${sku}-marble.webp`:`previews/${sku}-1254.webp`,
+    path:type==='notebook'?(collection==='statue'?'previews/statue-hardcover-1254.webp':'previews/kintsugi-hardcover-1254.webp'):overlay?(type==='sweatshirt'?'product-colors/crest-sweatshirt-base.webp':`previews/kintsugi-${type}-1254.webp`):collection==='statue'?`product-colors/${sku}-marble.webp`:`previews/${sku}-1254.webp`,
     overlay:overlay?'artwork-previews/crest-layer.webp':null,placement:overlay?CREST_PLACEMENT[type]:null
   };
 }

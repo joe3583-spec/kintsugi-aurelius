@@ -17,7 +17,7 @@ function renderMerchandise(p){
  for(const product of PRODUCTS){
   const tile=make('article',null,'ky-choice'),visual=make('div',null,'ky-preview'),base=make('img');
   const personalized=p.artworkReadyForMerchandise&&p.preview;
-  base.src='https://kintsugiaurelius.com/merchandise/'+(personalized?product.base:'product-colors/statue-'+product.id+'-marble.webp');base.alt=personalized?product.name+' design reference':product.name+' with example brand statue artwork';base.loading='lazy';visual.append(base);
+  base.src='https://kintsugiaurelius.com/merchandise/'+(personalized?product.base:(product.example||'product-colors/statue-'+product.id+'-marble.webp'));base.alt=personalized?product.name+' design reference':product.name+' with example brand statue artwork';base.loading='lazy';visual.append(base);
   if(personalized){const art=make('img',null,'ky-art'),[left,top,width,height]=product.placement;art.src=p.preview;art.alt='Your approved artwork on '+product.name;art.style.left=left+'%';art.style.top=top+'%';art.style.width=width+'%';art.style.height=height+'%';art.loading='lazy';visual.append(art);}
   const body=make('div',null,'ky-choice-body'),label=make('label'),check=make('input');check.type='checkbox';check.checked=saved.has(product.id);label.append(check,document.createTextNode(product.name));
   const qtyLabel=make('label','Quantity'),qty=make('input');qty.type='number';qty.min='1';qty.max='10';qty.step='1';qty.required=true;qty.value=String(saved.get(product.id)||1);qty.disabled=!check.checked;check.addEventListener('change',()=>qty.disabled=!check.checked);qtyLabel.append(qty);body.append(label,qtyLabel);tile.append(visual,body);grid.append(tile);controls.push({product:product.id,check,qty});

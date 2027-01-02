@@ -26,7 +26,7 @@ async function paid(env,id){return first(env,"SELECT p.session_id FROM studio_pa
 function photoPresent(a){return !!a.photo_key&&!a.photo_deleted_at&&a.photo_expires_at>now();}
 // Legacy standalone artwork payments are sandbox-only. Live generation must use the future merchandise order flow.
 export function ready(env){if(env.MODE!=='test')return false;try{const u=new URL(env.PAYMENT_LINK_URL);return env.PERSONALIZED_MERCHANDISE_READY==='true'&&env.GENERATION_ENABLED==='true'&&env.PROVIDER_VERIFIED==='true'&&env.TAX_SETUP_VERIFIED==='true'&&/^taxreg_[A-Za-z0-9]+$/.test(env.TAX_REGISTRATION_ID||'')&&/^plink_[A-Za-z0-9]+$/.test(env.PAYMENT_LINK_ID||'')&&!!env.STRIPE_WEBHOOK_SECRET&&!!env.JOBS&&!!env.PROVIDER&&u.origin==='https://buy.stripe.com'&&!u.search&&!u.hash&&(!u.pathname.startsWith('/test_')===(env.MODE!=='test'));}catch{return false;}}
-async function readMerchandise(env,id){const row=await first(env,'SELECT products_json FROM studio_merchandise_selections WHERE artwork_id=?',id);return row?normalizeMerchandise(JSON.parse(row.products_json)):[];}
+async function readMerchandise(env,id){const row=await first(env,'SELECT products_json FROM studio_merchandise_selections WHERE artwork_id=?',id);return row?normalizeMerchandise(JSON.parse(row.products_json),{allowRetired:true}).filter(x=>x.product!=='desk-mat'):[];}
 async function describe(env,a){
  const hasPhoto=photoPresent(a),p=!!await paid(env,a.id),items=await readMerchandise(env,a.id),claim=await previewClaim(env,a.id);
  const pre=!!claim,approved=!!(claim?.approved_at&&claim.approved_result_key===a.result_key&&claim.approved_sha256);

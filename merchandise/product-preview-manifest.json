@@ -1,6 +1,6 @@
 {
-  "verifiedOn": "2026-12-03",
-  "note": "Artwork background color is distinct from the physical product color. No recolored production files or supplier mockups are currently approved.",
+  "verifiedOn": "2027-01-02",
+  "note": "Catalog-observed garment colors are separate from printed artwork backgrounds. Physical stock, DTG-only Dreamship production and final supplier proofs are not yet verified for checkout. All entries remain non-purchasable.",
   "products": [
     {
       "sku": "kintsugi-notebook",
@@ -45,16 +45,30 @@
       "checkoutEnabled": false,
       "physicalProductColorChoices": [
         "Black",
-        "White"
+        "White",
+        "Navy",
+        "Irish Green",
+        "Daisy",
+        "Maroon",
+        "Charcoal",
+        "Light Grey",
+        "Royal Blue",
+        "Red",
+        "Purple",
+        "Orange",
+        "Sky Blue",
+        "Pink"
       ],
-      "physicalColorSource": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
+      "physicalColorSource": "https://www.printdoors.com/products/123",
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
         "supportedColors": [],
         "immediatePreviewEnabled": false,
         "productionEnabled": false
-      }
+      },
+      "catalogColorObserved": true,
+      "printMethodVerified": true
     },
     {
       "sku": "kintsugi-mug",
@@ -63,18 +77,8 @@
       "picturedColor": "Black",
       "stockVerified": false,
       "checkoutEnabled": false,
-      "physicalProductColorChoices": [
-        "Black",
-        "Red",
-        "Navy Blue",
-        "Dark Green",
-        "Green",
-        "Orange",
-        "Pink",
-        "Yellow",
-        "Sky Blue"
-      ],
-      "physicalColorSource": "https://www.printkk.com/product/info/side-accent-mug",
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
@@ -92,16 +96,24 @@
       "checkoutEnabled": false,
       "physicalProductColorChoices": [
         "Black",
-        "White"
+        "White",
+        "Royal Blue",
+        "Yellow",
+        "Navy",
+        "Pink",
+        "Bright Red",
+        "Gray"
       ],
-      "physicalColorSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
+      "physicalColorSource": "https://www.printdoors.com/products/485",
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
         "supportedColors": [],
         "immediatePreviewEnabled": false,
         "productionEnabled": false
-      }
+      },
+      "catalogColorObserved": true,
+      "printMethodVerified": true
     },
     {
       "sku": "kintsugi-hoodie",
@@ -113,16 +125,39 @@
       "physicalProductColorChoices": [
         "Black",
         "White",
-        "Heather Grey"
+        "Navy Blue",
+        "Royal Blue",
+        "Heather Grey",
+        "Orange",
+        "Purple",
+        "Red",
+        "Kelly Green",
+        "Forest Green",
+        "Heather Dark Grey",
+        "Safety Pink",
+        "Light Pink",
+        "Heliconia Pink",
+        "Ash Grey",
+        "Carolina Blue",
+        "Charcoal Grey",
+        "Gold",
+        "Light Blue",
+        "Heather Navy Blue",
+        "Military Green",
+        "Maroon",
+        "Sand",
+        "Dark Chocolate"
       ],
-      "physicalColorSource": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
+      "physicalColorSource": "https://dreamship.com/products/unisex-standard-hoodie",
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
         "supportedColors": [],
         "immediatePreviewEnabled": false,
         "productionEnabled": false
-      }
+      },
+      "catalogColorObserved": true,
+      "printMethodVerified": false
     },
     {
       "sku": "crest-notebook",
@@ -167,16 +202,30 @@
       "checkoutEnabled": false,
       "physicalProductColorChoices": [
         "Black",
-        "White"
+        "White",
+        "Navy",
+        "Irish Green",
+        "Daisy",
+        "Maroon",
+        "Charcoal",
+        "Light Grey",
+        "Royal Blue",
+        "Red",
+        "Purple",
+        "Orange",
+        "Sky Blue",
+        "Pink"
       ],
-      "physicalColorSource": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
+      "physicalColorSource": "https://www.printdoors.com/products/123",
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
         "supportedColors": [],
         "immediatePreviewEnabled": false,
         "productionEnabled": false
-      }
+      },
+      "catalogColorObserved": true,
+      "printMethodVerified": true
     },
     {
       "sku": "crest-mug",
@@ -185,18 +234,8 @@
       "picturedColor": "Black",
       "stockVerified": false,
       "checkoutEnabled": false,
-      "physicalProductColorChoices": [
-        "Black",
-        "Red",
-        "Navy Blue",
-        "Dark Green",
-        "Green",
-        "Orange",
-        "Pink",
-        "Yellow",
-        "Sky Blue"
-      ],
-      "physicalColorSource": "https://www.printkk.com/product/info/side-accent-mug",
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
@@ -214,16 +253,24 @@
       "checkoutEnabled": false,
       "physicalProductColorChoices": [
         "Black",
-        "White"
+        "White",
+        "Royal Blue",
+        "Yellow",
+        "Navy",
+        "Pink",
+        "Bright Red",
+        "Gray"
       ],
-      "physicalColorSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
+      "physicalColorSource": "https://www.printdoors.com/products/485",
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
         "supportedColors": [],
         "immediatePreviewEnabled": false,
         "productionEnabled": false
-      }
+      },
+      "catalogColorObserved": true,
+      "printMethodVerified": true
     },
     {
       "sku": "crest-hoodie",
@@ -235,16 +282,39 @@
       "physicalProductColorChoices": [
         "Black",
         "White",
-        "Heather Grey"
+        "Navy Blue",
+        "Royal Blue",
+        "Heather Grey",
+        "Orange",
+        "Purple",
+        "Red",
+        "Kelly Green",
+        "Forest Green",
+        "Heather Dark Grey",
+        "Safety Pink",
+        "Light Pink",
+        "Heliconia Pink",
+        "Ash Grey",
+        "Carolina Blue",
+        "Charcoal Grey",
+        "Gold",
+        "Light Blue",
+        "Heather Navy Blue",
+        "Military Green",
+        "Maroon",
+        "Sand",
+        "Dark Chocolate"
       ],
-      "physicalColorSource": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
+      "physicalColorSource": "https://dreamship.com/products/unisex-standard-hoodie",
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
         "supportedColors": [],
         "immediatePreviewEnabled": false,
         "productionEnabled": false
-      }
+      },
+      "catalogColorObserved": true,
+      "printMethodVerified": false
     },
     {
       "sku": "statue-notebook",
@@ -289,16 +359,30 @@
       "checkoutEnabled": false,
       "physicalProductColorChoices": [
         "Black",
-        "White"
+        "White",
+        "Navy",
+        "Irish Green",
+        "Daisy",
+        "Maroon",
+        "Charcoal",
+        "Light Grey",
+        "Royal Blue",
+        "Red",
+        "Purple",
+        "Orange",
+        "Sky Blue",
+        "Pink"
       ],
-      "physicalColorSource": "https://www.printkk.com/product/info/unisex-classic-cotton-t-shirt-made-in-usa",
+      "physicalColorSource": "https://www.printdoors.com/products/123",
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
         "supportedColors": [],
         "immediatePreviewEnabled": false,
         "productionEnabled": false
-      }
+      },
+      "catalogColorObserved": true,
+      "printMethodVerified": true
     },
     {
       "sku": "statue-mug",
@@ -307,18 +391,8 @@
       "picturedColor": "Black",
       "stockVerified": false,
       "checkoutEnabled": false,
-      "physicalProductColorChoices": [
-        "Black",
-        "Red",
-        "Navy Blue",
-        "Dark Green",
-        "Green",
-        "Orange",
-        "Pink",
-        "Yellow",
-        "Sky Blue"
-      ],
-      "physicalColorSource": "https://www.printkk.com/product/info/side-accent-mug",
+      "physicalProductColorChoices": [],
+      "physicalColorSource": null,
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
@@ -336,16 +410,24 @@
       "checkoutEnabled": false,
       "physicalProductColorChoices": [
         "Black",
-        "White"
+        "White",
+        "Royal Blue",
+        "Yellow",
+        "Navy",
+        "Pink",
+        "Bright Red",
+        "Gray"
       ],
-      "physicalColorSource": "https://www.printkk.com/product/info/unisex-crewneck-sweatshirt-made-in-usa",
+      "physicalColorSource": "https://www.printdoors.com/products/485",
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
         "supportedColors": [],
         "immediatePreviewEnabled": false,
         "productionEnabled": false
-      }
+      },
+      "catalogColorObserved": true,
+      "printMethodVerified": true
     },
     {
       "sku": "statue-hoodie",
@@ -357,16 +439,39 @@
       "physicalProductColorChoices": [
         "Black",
         "White",
-        "Heather Grey"
+        "Navy Blue",
+        "Royal Blue",
+        "Heather Grey",
+        "Orange",
+        "Purple",
+        "Red",
+        "Kelly Green",
+        "Forest Green",
+        "Heather Dark Grey",
+        "Safety Pink",
+        "Light Pink",
+        "Heliconia Pink",
+        "Ash Grey",
+        "Carolina Blue",
+        "Charcoal Grey",
+        "Gold",
+        "Light Blue",
+        "Heather Navy Blue",
+        "Military Green",
+        "Maroon",
+        "Sand",
+        "Dark Chocolate"
       ],
-      "physicalColorSource": "https://www.printkk.com/product/info/unisex-fleece-hoodie-with-drawstring-made-in-usa",
+      "physicalColorSource": "https://dreamship.com/products/unisex-standard-hoodie",
       "artworkBackgroundCustomization": {
         "default": "black",
         "status": "reviewed-layers-and-print-template-required",
         "supportedColors": [],
         "immediatePreviewEnabled": false,
         "productionEnabled": false
-      }
+      },
+      "catalogColorObserved": true,
+      "printMethodVerified": false
     }
   ]
 }

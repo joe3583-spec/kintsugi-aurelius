@@ -1,4 +1,4 @@
-import {COLORS,recolorProduct} from './product-colors/render.mjs?display-1';
+import {COLORS,recolorProduct} from './product-colors/render.mjs?supplier-colors-20270102';
 
 const TYPES=['notebook','desk-mat','mug','tshirt','sweatshirt','hoodie'];
 const COLLECTIONS=['kintsugi','crest','statue'];

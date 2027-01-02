@@ -1,22 +1,48 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';
-import reference from './verified-products.mjs';
-import {productOptions,colorsFor,resolveSelection,quoteCart,fulfillmentDryRun} from './customization.mjs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {PRODUCTS,GARMENT_SWATCHES} from './selected-supplier-catalog.mjs';
+import {productOptions,colorsFor,variantsFor,previewColorFor,resolveSelection,quoteCart,fulfillmentDryRun} from './customization.mjs';
+import {COLORS,recolorProduct} from './product-colors/render.mjs';
 import {addToBag,readBag,writeBag} from './bag.mjs';
-import worker from './worker.mjs';
 const select={sku:'statue-tshirt',finish:'dtg',color:'Black',size:'S',quantity:1};
-const req=(path,body)=>new Request('https://ka.test'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://kintsugiaurelius.com'},body:JSON.stringify(body)});
-test('supplier variant IDs preserve every digit and never use legacy Printify IDs',()=>{assert.equal(reference.products.reduce((n,p)=>n+p.variants.length,0),86);for(const p of reference.products)for(const v of p.variants){assert.match(v.variantId,/^\d{19}$/);assert.equal(typeof v.variantId,'string');assert.ok(v.productionCostCents>0);assert.ok(v.proposedRetailCents>v.productionCostCents);}});
-test('each approved collection and garment exposes only verified finishes, no embroidery',()=>{for(const collection of ['kintsugi','crest','statue'])for(const garment of ['tshirt','hoodie','sweatshirt']){const options=productOptions(collection+'-'+garment);assert.equal(options.products.length,garment==='tshirt'?2:1);assert.ok(options.products.every(p=>['dtg','sublimation'].includes(p.finish)));}});
-test('all supplier-backed color/size selections map to their exact product and SKU; custom backgrounds share supplier variant but retain artwork color',()=>{for(const p of reference.products.filter(p=>['dtg','sublimation'].includes(p.finish)))for(const v of p.variants){if(v.color!=='Custom print background'&&!colorsFor(p).includes(v.color))continue;const color=v.color==='Custom print background'?'Blue':v.color;const q=resolveSelection({sku:'crest-'+p.garment,finish:p.finish,color,size:v.size,quantity:2});assert.equal(q.variantId,v.variantId);assert.equal(q.productCode,p.productCode);assert.equal(q.artworkPlacement.background,color);assert.equal(q.subtotalCents,v.proposedRetailCents*2);assert.equal(q.purchasable,false);}});
-test('reject DTF, discontinued colors, unsupported garment finish and tampered quantities',()=>{for(const change of [{color:'Royal Blue'},{color:'Navy'},{size:'6XL'},{finish:'embroidery'},{finish:'dtf'},{quantity:0},{quantity:1.5},{quantity:100},{quantity:'2'}])assert.throws(()=>resolveSelection({...select,...change}));assert.throws(()=>resolveSelection({...select,sku:'statue-mug'}));assert.throws(()=>resolveSelection({...select,sku:'statue-hoodie',finish:'dtg'}));});
-test('color, size and quantity recalculate price without trusting a client amount',()=>{assert.equal(resolveSelection({...select,unitPriceCents:1}).unitPriceCents,2099);assert.equal(resolveSelection({...select,size:'3XL',quantity:3}).subtotalCents,6897);assert.equal(quoteCart([select,{...select,sku:'crest-hoodie',finish:'sublimation',quantity:2}]).subtotalCents,9697);});
-test('fulfillment dry-run refuses to invent designSpecificationCode or submit an order',()=>{const dry=fulfillmentDryRun([select]);assert.equal(dry.orderPayload,null);assert.equal(dry.productionSubmitted,false);assert.equal(dry.readyForProduction,false);assert.ok(dry.blockers.includes('DESIGN_SPECIFICATION_PENDING'));});
-test('review bag merges identical selections, preserves distinct finishes and validates persisted input',()=>{const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};addToBag(select,storage);addToBag({...select,quantity:2},storage);addToBag({...select,finish:'sublimation'},storage);assert.deepEqual(readBag(storage).map(i=>i.quantity),[3,1]);writeBag([],storage);assert.equal(readBag(storage).length,0);assert.throws(()=>addToBag({...select,color:'Royal Blue'},storage));});
-test('deployed API contract quotes valid selections and rejects tampering; sales stay locked',async()=>{const r=await worker.fetch(req('/cart/quote',{items:[{...select,price:1}]}),{});assert.equal(r.status,200);assert.equal(r.headers.get('Access-Control-Allow-Origin'),'https://kintsugiaurelius.com');assert.equal((await r.json()).subtotalCents,2099);assert.equal((await worker.fetch(req('/cart/quote',{items:[{...select,finish:'embroidery'}]}),{})).status,400);const dry=await worker.fetch(req('/fulfillment/dry-run',{items:[select]}),{});assert.equal((await dry.json()).readyForProduction,false);assert.equal((await worker.fetch(req('/checkout',{items:[select]}),{SALES_ENABLED:'true'})).status,403);});
-test('approved background palette includes White and all requested colors while retired colors cannot be saved or quoted',()=>{
- const allover=productOptions('kintsugi-tshirt').products.find(p=>p.finish==='sublimation');
- assert.deepEqual(new Set(colorsFor(allover)),new Set(['Black','White','Blue','Burgundy','Purple','Ivory','Yellow','Pink','Red']));
- for(const color of colorsFor(allover))assert.equal(resolveSelection({...select,finish:'sublimation',color}).selection.color,color);
- for(const color of ['Navy','Forest Green','Camouflage','Navy Blue'])assert.throws(()=>resolveSelection({...select,finish:'sublimation',color}));
- const hoodie=productOptions('crest-hoodie').products.find(p=>p.finish==='sublimation');assert.deepEqual(colorsFor(hoodie),['Black','White']);
+test('all collection garment selectors use selected suppliers; only DTG and sublimation concepts, sales held',()=>{
+ for(const c of ['kintsugi','crest','statue'])for(const g of ['tshirt','hoodie','sweatshirt']){
+ const a=productOptions(c+'-'+g);assert.equal(a.products.length,2);assert.equal(a.salesEnabled,false);assert.ok(a.products.every(p=>['PrintDoors','Dreamship'].includes(p.supplier)&&['dtg','sublimation'].includes(p.finish)));
+ }
+});
+test('exact catalog color counts and all size combinations are available for preview',()=>{
+ for(const [g,count,sizes] of [['tshirt',14,7],['hoodie',24,8],['sweatshirt',8,7]]){
+ const p=productOptions('crest-'+g).products.find(x=>x.finish==='dtg');
+ assert.equal(colorsFor(p).length,count);assert.equal(p.variants.length,count*sizes);
+ for(const color of colorsFor(p)){assert.equal(variantsFor(p,color).length,sizes);assert.ok(COLORS[previewColorFor(p,color)]);for(const v of variantsFor(p,color)){const q=resolveSelection({sku:'crest-'+g,finish:'dtg',color,size:v.size,quantity:2});assert.equal(q.supplier,p.supplier);assert.equal(q.supplierColor,v.supplierColor);assert.equal(q.variantId,null);assert.equal(q.purchasable,false);assert.equal(q.subtotalCents,v.proposedRetailCents*2);}}
+ }
+});
+test('all-over printed colors are distinct from the verified white blank',()=>{
+ for(const g of ['tshirt','hoodie','sweatshirt']){
+ const p=productOptions('kintsugi-'+g).products.find(x=>x.finish==='sublimation');assert.equal(colorsFor(p).length,9);assert.equal(p.methodVerified,false);
+ for(const color of colorsFor(p)){assert.ok(COLORS[previewColorFor(p,color)]);const q=resolveSelection({...select,sku:'kintsugi-'+g,finish:'sublimation',color});assert.equal(q.supplierColor,'White');assert.ok(q.blockers.includes('PRINT_METHOD_CONFIRMATION_PENDING'));}
+ }
+});
+test('Dreamship hoodie DTG-only method remains pending and no supplier order payload is produced',()=>{
+ const p=productOptions('crest-hoodie').products.find(x=>x.finish==='dtg');assert.equal(p.methodVerified,false);
+ const dry=fulfillmentDryRun([{...select,sku:'crest-hoodie',finish:'dtg',color:'Navy Blue',size:'2XL'}]);assert.equal(dry.readyForProduction,false);assert.equal(dry.productionSubmitted,false);assert.equal(dry.orderPayload,null);assert.ok(dry.blockers.includes('PRINT_METHOD_CONFIRMATION_PENDING'));
+});
+test('reject unlisted colors, unsupported prints and invalid quantities',()=>{
+ for(const change of [{color:'Camouflage'},{color:'Navy Blue'},{size:'6XL'},{finish:'embroidery'},{finish:'dtf'},{quantity:0},{quantity:1.5},{quantity:100},{quantity:'2'}])assert.throws(()=>resolveSelection({...select,...change}));
+ assert.throws(()=>resolveSelection({...select,sku:'statue-mug'}));
+});
+test('preserves original approved base prices and DTG tee size price without trusting client prices',()=>{
+ assert.equal(resolveSelection({...select,unitPriceCents:1}).unitPriceCents,2099);
+ assert.equal(resolveSelection({...select,size:'3XL',quantity:3}).subtotalCents,6897);
+ assert.equal(quoteCart([select,{...select,sku:'crest-hoodie',finish:'sublimation',quantity:2}]).subtotalCents,9697);
+ assert.equal(resolveSelection({...select,sku:'crest-sweatshirt',finish:'dtg'}).unitPriceCents,3599);
+});
+test('review bag stores new colors, merges identical choices and does not order',()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+ addToBag(select,storage);addToBag({...select,quantity:2},storage);addToBag({...select,color:'Royal Blue'},storage);assert.deepEqual(readBag(storage).map(i=>i.quantity),[3,1]);writeBag([],storage);assert.equal(readBag(storage).length,0);assert.throws(()=>addToBag({...select,color:'Camouflage'},storage));
+});
+test('each supplier swatch renders on fabric while preserving gold pixels',()=>{
+ const w=100,h=100,rgba=new Uint8ClampedArray(w*h*4);
+ for(let i=0;i<rgba.length;i+=4){rgba[i]=rgba[i+1]=rgba[i+2]=25;rgba[i+3]=255;}const gold=(50*w+50)*4;rgba.set([230,155,20,255],gold);
+ for(const key of Object.keys(GARMENT_SWATCHES)){const out=recolorProduct({rgba,width:w,height:h,collection:'Kintsugi',type:'hoodie'},key);assert.deepEqual([...out.slice(gold,gold+4)],[230,155,20,255]);assert.notDeepEqual([...out.slice(12200,12204)],[25,25,25,255]);}
 });

@@ -1,4 +1,5 @@
 import {dreamshipClient,dreamshipReadiness} from './dreamship-client.mjs';
+import {printdoorsClient,printdoorsReadiness,printdoorsConfigured} from './printdoors-client.mjs';
 import {createSandboxCheckout} from './sandbox.mjs';
 import {sandboxPage} from './sandbox-page.mjs';
 // Merchandise integration is deliberately held. No production-order API exists here.
@@ -60,6 +61,14 @@ const legacy = { async fetch(request,env){
       const body=await request.json().catch(()=>({}));return json(await createSandboxCheckout(env,fetch,body.items||null));
     }
     if(url.pathname.startsWith('/admin/printkk/'))return json({error:'SUPPLIER_RETIRED'},410);
+    if(url.pathname.startsWith('/admin/printdoors/')){
+      if(!await admin(request,env))return json({error:'Unauthorized'},401);
+      if(url.pathname==='/admin/printdoors/verify'&&request.method==='GET')return json(await printdoorsReadiness(env));
+      if(url.pathname==='/admin/printdoors/catalog'&&request.method==='GET'){
+        return json(await printdoorsClient(env).catalog({page:Number(url.searchParams.get('page')||'1'),perPage:Number(url.searchParams.get('limit')||'10'),keyword:url.searchParams.get('keyword')||'',country:url.searchParams.get('country')||''}));
+      }
+      return json({error:'Not found'},404);
+    }
     if(url.pathname.startsWith('/admin/dreamship/')){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);
       if(url.pathname==='/admin/dreamship/verify'&&request.method==='GET')return json(await dreamshipReadiness(env));
@@ -71,7 +80,7 @@ const legacy = { async fetch(request,env){
       }
       return json({error:'Not found'},404);
     }
-    if(url.pathname==='/health'&&request.method==='GET')return json({service:'Kintsugi Aurelius merchandise',mode:'supplier_migration',salesEnabled:false,productionEnabled:false,designs:catalog.length,preferredSuppliers:['Dreamship','PrintDoors'],dreamshipCredentialsConfigured:!!env.DREAMSHIP_API_KEY,printdoorsCredentialsConfigured:!!env.PRINTDOORS_API_KEY,retiredSuppliers:['PrintKK'],ownerSalesApproved:true,fulfillmentReady:false},200,cors);
+    if(url.pathname==='/health'&&request.method==='GET')return json({service:'Kintsugi Aurelius merchandise',mode:'supplier_migration',salesEnabled:false,productionEnabled:false,designs:catalog.length,preferredSuppliers:['Dreamship','PrintDoors'],dreamshipCredentialsConfigured:!!env.DREAMSHIP_API_KEY,printdoorsCredentialsConfigured:printdoorsConfigured(env),printdoorsAdapterInstalled:true,retiredSuppliers:['PrintKK'],ownerSalesApproved:true,fulfillmentReady:false},200,cors);
     if(url.pathname==='/catalog' && request.method==='GET')return json({collections,products:catalog,salesEnabled:false},200,cors);
     if(url.pathname==='/checkout')return json({error:'MERCHANDISE_SETUP_INCOMPLETE',ownerSalesApproved:true,message:'Merchandise checkout is being prepared. Please check back soon.'},403,cors);
     if(url.pathname==='/admin/verify' && request.method==='GET'){
@@ -108,7 +117,7 @@ const legacy = { async fetch(request,env){
     return json({error:'Not found'},404);
   } catch(error){
     // Only controlled errors are exposed; never return upstream bodies or credentials.
-    return json({error:/^(PRINTIFY|DREAMSHIP)_[A-Z0-9_]{1,70}$/.test(error.message)?error.message:'INTEGRATION_UNAVAILABLE'},503);
+    return json({error:/^(PRINTIFY|DREAMSHIP|PRINTDOORS)_[A-Z0-9_]{1,70}$/.test(error.message)?error.message:'INTEGRATION_UNAVAILABLE'},503);
   }
 }};
 
@@ -122,7 +131,7 @@ export class PrintKKCatalogQA extends WorkerEntrypoint {
 
 import {createCommerceHandler} from './commerce.mjs';
 const commerceV1=createCommerceHandler();
-export default {async fetch(request,env,ctx){const path=new URL(request.url).pathname;if(path==='/merch-v1/health'&&request.method==='GET')return json({checkoutEnabled:false,verifiedVariants:0,legacyMappingsRetired:true,liveKeyConfigured:/^(rk|sk)_live_/.test(env.STRIPE_MERCH_LIVE_KEY||''),webhookConfigured:!!env.STRIPE_MERCH_WEBHOOK_SECRET,fulfillmentConfigured:false,dreamshipCredentialsConfigured:!!env.DREAMSHIP_API_KEY,printdoorsCredentialsConfigured:!!env.PRINTDOORS_API_KEY});if(path.startsWith('/merch-v1/'))return commerceV1.fetch(request,{...env,MERCH_LIVE_CHECKOUT_ENABLED:'false',MERCH_PRINTKK_FULFILLMENT_ENABLED:'false'});return legacy.fetch(request,env,ctx);}};
+export default {async fetch(request,env,ctx){const path=new URL(request.url).pathname;if(path==='/merch-v1/health'&&request.method==='GET')return json({checkoutEnabled:false,verifiedVariants:0,legacyMappingsRetired:true,liveKeyConfigured:/^(rk|sk)_live_/.test(env.STRIPE_MERCH_LIVE_KEY||''),webhookConfigured:!!env.STRIPE_MERCH_WEBHOOK_SECRET,fulfillmentConfigured:false,dreamshipCredentialsConfigured:!!env.DREAMSHIP_API_KEY,printdoorsCredentialsConfigured:printdoorsConfigured(env),printdoorsAdapterInstalled:true});if(path.startsWith('/merch-v1/'))return commerceV1.fetch(request,{...env,MERCH_LIVE_CHECKOUT_ENABLED:'false',MERCH_PRINTKK_FULFILLMENT_ENABLED:'false'});return legacy.fetch(request,env,ctx);}};
 
 
 export class MerchProductionQA extends WorkerEntrypoint {
@@ -133,8 +142,8 @@ export class MerchProductionQA extends WorkerEntrypoint {
   try{const existing=await client.ordersByReference(reference);if(!Array.isArray(existing.data)||existing.paging?.next||existing.paging?.count!==existing.data.length||existing.data.some(o=>o.reference_id!==reference||o.test_order!==true))throw Error('DREAMSHIP_LOOKUP_INVALID');if(existing.data.length>0)return {nonBillable:true,reused:true,orders:existing.data.map(safe)};if(!submit)return {nonBillable:true,orders:[]};const result=await client.testMappedMugs();return {nonBillable:true,submitted:true,order:safe(result)};}catch(e){return {nonBillable:true,error:/^DREAMSHIP_[A-Z0-9_]+$/.test(e.message)?e.message:'DREAMSHIP_UNAVAILABLE'};}
  }
  async catalog(batch=0){
-  const readiness=await dreamshipReadiness(this.env);
-  const base={dreamship:readiness,printdoors:{credentialsConfigured:!!this.env.PRINTDOORS_API_KEY,authenticated:false},checkoutEnabled:false,productionEnabled:false};
+  const [readiness,printdoors]=await Promise.all([dreamshipReadiness(this.env),printdoorsReadiness(this.env)]);
+  const base={dreamship:readiness,printdoors,checkoutEnabled:false,productionEnabled:false};
   if(!readiness.authenticated||![1,2].includes(batch))return base;
   // Fixed, non-billable QA fixtures taken from the authenticated Dreamship catalog.
   const selected=batch===1?{itemId:718,variantId:10969,printArea:'11oz',name:'Black Accent Edge-to-Edge Mug, 11oz',retailCents:1599}:{itemId:9,variantId:380,printArea:'front',name:'Black Standard Hoodie, S',retailCents:3799};

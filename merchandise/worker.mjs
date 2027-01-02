@@ -1,10 +1,12 @@
-import {printkkGet} from './printkk.mjs';
+import {dreamshipClient,dreamshipReadiness} from './dreamship-client.mjs';
 import {createSandboxCheckout} from './sandbox.mjs';
 import {sandboxPage} from './sandbox-page.mjs';
 // Merchandise integration is deliberately held. No production-order API exists here.
-import {collections, productOptions, quoteCart, fulfillmentDryRun} from './customization.mjs';
-const types=['notebook','desk-mat','mug','tshirt','sweatshirt','hoodie'];
-export const catalog=collections.flatMap(collection=>types.map(type=>({sku:collection.toLowerCase()+'-'+type,collection,type,supplier:'PrintKK',status:'verification_pending',purchasable:false,printifyProductId:null,approvedArtwork:null})));
+import {productOptions, quoteCart, fulfillmentDryRun} from './customization.mjs';
+const collections=['All-Over Ink Edition','Kintsugi Collection','Crest Collection','Kintsugi Yourself Collection'];
+const baseTypes=['notebook','mug','tshirt','sweatshirt','hoodie'];
+const group=(prefix,collection,types)=>types.map(type=>({sku:prefix+'-'+type,collection,type,supplier:['mug','hoodie'].includes(type)?'Dreamship':'PrintDoors',status:'verification_pending',purchasable:false,approvedArtwork:null}));
+export const catalog=[...group('kintsugi',collections[1],baseTypes),...group('crest',collections[2],baseTypes),...group('statue',collections[3],baseTypes),...['crest-fitted-cap','crest-wordmark-fitted-cap','crest-ka-fitted-cap'].map(sku=>({sku,collection:collections[2],type:'fitted-cap',supplier:'PrintDoors',status:'verification_pending',purchasable:false})),...['ink-sleeve-hoodie','ink-sleeve-crewneck'].map(sku=>({sku,collection:collections[0],type:sku.endsWith('hoodie')?'hoodie':'sweatshirt',supplier:'PrintDoors',status:'verification_pending',purchasable:false}))];
 const headers = {'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const json = (data, status=200, extra={}) => new Response(JSON.stringify(data),{status,headers:{...headers,...extra}});
 const encoder = new TextEncoder();
@@ -57,17 +59,19 @@ const legacy = { async fetch(request,env){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);
       const body=await request.json().catch(()=>({}));return json(await createSandboxCheckout(env,fetch,body.items||null));
     }
-    if(url.pathname==='/admin/printkk/verify' && request.method==='GET'){
+    if(url.pathname.startsWith('/admin/printkk/'))return json({error:'SUPPLIER_RETIRED'},410);
+    if(url.pathname.startsWith('/admin/dreamship/')){
       if(!await admin(request,env))return json({error:'Unauthorized'},401);
-      const result=await printkkGet('/api/v1/product/MGXHAJ',{},env);
-      return json({connected:result.success===true,provider:'PrintKK',salesEnabled:false,productionEnabled:false});
+      if(url.pathname==='/admin/dreamship/verify'&&request.method==='GET')return json(await dreamshipReadiness(env));
+      if(url.pathname==='/admin/dreamship/item'&&request.method==='GET')return json(await dreamshipClient(env).item(Number(url.searchParams.get('id'))));
+      if(request.method==='POST'&&['/admin/dreamship/estimate','/admin/dreamship/test-order'].includes(url.pathname)){
+        const raw=await request.text();if(raw.length>16000)return json({error:'REQUEST_TOO_LARGE'},413);
+        const input=JSON.parse(raw),client=dreamshipClient(env);
+        return json(url.pathname.endsWith('/estimate')?await client.estimate(input):await client.testOrder(input));
+      }
+      return json({error:'Not found'},404);
     }
-    if(url.pathname==='/admin/printkk/products' && request.method==='GET'){
-      if(!await admin(request,env))return json({error:'Unauthorized'},401);
-      const name=(url.searchParams.get('name')||'').slice(0,120);
-      return json(await printkkGet('/api/v1/product/page',{productName:name,size:50},env));
-    }
-    if(url.pathname==='/health' && request.method==='GET')return json({service:'Kintsugi Aurelius merchandise',mode:'hold',salesEnabled:false,productionEnabled:false,designs:catalog.length,credentialConfigured:!!env.PRINTIFY_API_TOKEN,printkkCredentialsConfigured:!!env.PRINTKK_API_KEY&&!!env.PRINTKK_SECRET_KEY,preferredSupplier:'PrintKK',printkkAuthenticationVerified:true,ownerSalesApproved:true,fulfillmentReady:false},200,cors);
+    if(url.pathname==='/health'&&request.method==='GET')return json({service:'Kintsugi Aurelius merchandise',mode:'supplier_migration',salesEnabled:false,productionEnabled:false,designs:catalog.length,preferredSuppliers:['Dreamship','PrintDoors'],dreamshipCredentialsConfigured:!!env.DREAMSHIP_API_KEY,printdoorsCredentialsConfigured:!!env.PRINTDOORS_API_KEY,retiredSuppliers:['PrintKK'],ownerSalesApproved:true,fulfillmentReady:false},200,cors);
     if(url.pathname==='/catalog' && request.method==='GET')return json({collections,products:catalog,salesEnabled:false},200,cors);
     if(url.pathname==='/checkout')return json({error:'MERCHANDISE_SETUP_INCOMPLETE',ownerSalesApproved:true,message:'Merchandise checkout is being prepared. Please check back soon.'},403,cors);
     if(url.pathname==='/admin/verify' && request.method==='GET'){
@@ -104,23 +108,21 @@ const legacy = { async fetch(request,env){
     return json({error:'Not found'},404);
   } catch(error){
     // Only controlled errors are exposed; never return upstream bodies or credentials.
-    return json({error:/^(PRINTIFY|PRINTKK)_(HTTP_\d+|TOKEN_MISSING|CREDENTIALS_MISSING|API_REJECTED)$/.test(error.message)?error.message:'INTEGRATION_UNAVAILABLE'},503);
+    return json({error:/^(PRINTIFY|DREAMSHIP)_[A-Z0-9_]{1,70}$/.test(error.message)?error.message:'INTEGRATION_UNAVAILABLE'},503);
   }
 }};
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
-import { supplierReadiness } from './stage-supplier.mjs';
-// Internal-only fixed read-only supplier QA. Existing secrets stay in this Worker.
+// Keep the historical service entrypoint compatible while preventing calls to retired supplier.
 export class PrintKKCatalogQA extends WorkerEntrypoint {
   async fetch(){ return new Response(null,{status:404}); }
-  async catalogReadiness(){ return await supplierReadiness(this.env); }
+  async catalogReadiness(){ return {provider:'PrintKK',retired:true,orderSubmitted:false,walletCharged:false,salesEnabled:false}; }
 }
 
 
 import {createCommerceHandler} from './commerce.mjs';
 const commerceV1=createCommerceHandler();
-export default {async fetch(request,env,ctx){if(new URL(request.url).pathname.startsWith('/merch-v1/'))return commerceV1.fetch(request,env);return legacy.fetch(request,env,ctx);}};
+export default {async fetch(request,env,ctx){const path=new URL(request.url).pathname;if(path==='/merch-v1/health'&&request.method==='GET')return json({checkoutEnabled:false,verifiedVariants:0,legacyMappingsRetired:true,liveKeyConfigured:/^(rk|sk)_live_/.test(env.STRIPE_MERCH_LIVE_KEY||''),webhookConfigured:!!env.STRIPE_MERCH_WEBHOOK_SECRET,fulfillmentConfigured:false,dreamshipCredentialsConfigured:!!env.DREAMSHIP_API_KEY,printdoorsCredentialsConfigured:!!env.PRINTDOORS_API_KEY});if(path.startsWith('/merch-v1/'))return commerceV1.fetch(request,{...env,MERCH_LIVE_CHECKOUT_ENABLED:'false',MERCH_PRINTKK_FULFILLMENT_ENABLED:'false'});return legacy.fetch(request,env,ctx);}};
 
 
-import {catalog as productionCatalog} from './production-qa.mjs';
-export class MerchProductionQA extends WorkerEntrypoint {async fetch(){return new Response(null,{status:404});}async catalog(batch){return productionCatalog(this.env,batch);}}
+export class MerchProductionQA extends WorkerEntrypoint {async fetch(){return new Response(null,{status:404});}async catalog(){return {dreamship:await dreamshipReadiness(this.env),printdoors:{credentialsConfigured:!!this.env.PRINTDOORS_API_KEY,authenticated:false},checkoutEnabled:false,productionEnabled:false};}}
